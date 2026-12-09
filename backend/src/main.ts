@@ -42,7 +42,7 @@ const start = async () => {
     await mongoose.connect(
       user ? `mongodb://${user}:${password}@${host}:${port}/${database}?authSource=admin` : `mongodb://${host}:${port}/${database}`,
     );
-    app.listen(serverPort, () => console.log('Server started on port 3000'));
+    app.listen(serverPort, () => console.log(`Server started on port ${serverPort}`));
   } catch (error) {
     console.error(error);
   }
