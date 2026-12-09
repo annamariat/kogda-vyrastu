@@ -20,6 +20,9 @@ export interface User {
   image: string | null;
 
   isCurrentUserSubscribed?: boolean;
+
+  // id тегов, на которые подписан пользователь
+  tagsSubscriptions?: string[];
 }
 
 const usersAPI = createInstance('/users');

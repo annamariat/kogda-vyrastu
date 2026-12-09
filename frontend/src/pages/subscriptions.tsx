@@ -6,9 +6,10 @@ import { mobileViewThreshold, tabletBreakpoint } from '../constants';
 import { get as getTokens } from '../services/auth';
 import { useDispatch } from '../services/hooks';
 import { clearViewFeed } from '../store';
-import { getPrivateFeedThunk } from '../thunks';
+import { getPrivateFeedThunk, getUserThunk } from '../thunks';
 import { HeaderTwoText } from '../ui-lib';
 import { FeedRibbon } from '../widgets';
+import SubscriptionTags from '../widgets/subscription-tags';
 
 const Page = styled.main`
   display: flex;
@@ -51,6 +52,8 @@ const Subscriptions: FC = () => {
     // а при уходе со страницы — очищаем снова
     dispatch(clearViewFeed());
     dispatch(getPrivateFeedThunk({}));
+    // Обновляем данные пользователя: в них список тегов, на которые он подписан
+    dispatch(getUserThunk());
     return () => {
       dispatch(clearViewFeed());
     };
@@ -62,6 +65,7 @@ const Subscriptions: FC = () => {
         <HeaderTwoText>
           <FormattedMessage id='mySubscriptions' />
         </HeaderTwoText>
+        <SubscriptionTags />
         <FeedRibbon isPrivate />
       </Column>
     </Page>
