@@ -1,5 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
-import { FilterQuery, QueryOptions } from 'mongoose';
+import { Error as MongooseError, FilterQuery, QueryOptions, Types } from 'mongoose';
+import { CommentModel } from '../comments/comments.model';
+import { SortOption } from '../common/validation';
+import { BadRequestError } from '../errors/BadRequest';
+import { HttpError } from '../errors/Base';
+import { NotFoundError } from '../errors/NotFound';
+import { ServerError } from '../errors/ServerError';
 import type { TagModel } from '../tags/tags.model';
 import type { UserModel } from '../users/users.model';
 import type { ArticleModel, IArticle } from './articles.model';
@@ -9,6 +15,9 @@ import {
   UpdateArticleBody,
 } from './articles.validation';
 
+// Какие связанные данные подставлять в статью вместо голых id
+const POPULATE = ['author', 'tags'];
+
 export class ArticlesController {
   constructor(
     private articleModel: ArticleModel,
@@ -16,15 +25,42 @@ export class ArticlesController {
     private userModel: UserModel,
   ) { }
 
+  // Превращаем ошибки базы данных в понятные ответы клиенту
+  private handleError = (err: any, next: NextFunction) => {
+    // Нарушена уникальность (такой slug уже есть)
+    if (err?.code === 11000) {
+      return next(new HttpError('Статья с таким slug уже существует', 409));
+    }
+    // Данные не прошли проверку схемы mongoose
+    if (err instanceof MongooseError.ValidationError) {
+      return next(new BadRequestError(err.message));
+    }
+    // Передан id в неправильном формате
+    if (err instanceof MongooseError.CastError) {
+      return next(new BadRequestError('Некорректный id'));
+    }
+    if (err instanceof HttpError) {
+      return next(err);
+    }
+    console.log(err);
+    return next(new ServerError());
+  };
+
   updateAndCreateTags = async (bodyTags: string[]) => {
-    /**
-     * TODO: Добавить логику проверки тегов в базе во избежания дублей
-     * bodyTags это массив тегов в формате ["tag1", "tag2"]
-     * Используйте метод this.tagModel.find с использованием "$in"
-     * Функция проверяет есть ли тег в списке переданных и если его нет в базе, то создает тег
-     * Возвращает массив id тегов в формате ["idTag1",  "idTag1"]
-     */
-    return [];
+    // Убираем пробелы по краям и повторы: ["js", " js "] → ["js"]
+    const labels = [...new Set(bodyTags.map((tag) => tag.trim()).filter(Boolean))];
+
+    // Ищем одним запросом все теги, которые уже есть в базе
+    const existingTags = await this.tagModel.find({ label: { $in: labels } });
+    const existingLabels = existingTags.map((tag) => tag.label);
+
+    // Создаём только те, которых ещё нет
+    const newLabels = labels.filter((label) => !existingLabels.includes(label));
+    const newTags = newLabels.length
+      ? await this.tagModel.insertMany(newLabels.map((label) => ({ label })))
+      : [];
+
+    return [...existingTags, ...newTags].map((tag) => tag.id as string);
   };
 
   create = async (
@@ -38,13 +74,22 @@ export class ArticlesController {
       if (tags.length) {
         tagsEntity = await this.updateAndCreateTags(tags);
       }
-      /**
-      * TODO: Добавить функционал создания статьи
-      * Возвращает созданную статью типа IArticle
-      */
-      return null;
-    } catch (err) {
 
+      const article = await this.articleModel.create({
+        title,
+        slug,
+        description,
+        body,
+        image,
+        tags: tagsEntity,
+        // Автор — тот, кто вошёл в аккаунт (его кладёт authMiddleware)
+        author: res.locals.user._id,
+      });
+
+      await article.populate(POPULATE);
+      return res.status(201).send(article);
+    } catch (err) {
+      return this.handleError(err, next);
     }
   };
 
@@ -55,25 +100,42 @@ export class ArticlesController {
   ) => {
     try {
       const {
-        limit = 20,
+        limit = 5,
         offset = 0,
         sort,
         author,
+        tags,
         isFavourite,
       } = req.query;
 
       const filter: FilterQuery<IArticle> = {};
 
       if (author) {
-        /**
-        * TODO: Добавить фильтрацию по автору
-        */
+        // По Swagger сюда приходит id, а страница профиля передаёт имя
+        // пользователя. Поддерживаем оба варианта.
+        if (Types.ObjectId.isValid(author)) {
+          filter.author = new Types.ObjectId(author);
+        } else {
+          const user = await this.userModel.findOne({ username: author });
+          if (!user) {
+            return res.send([]);
+          }
+          filter.author = user._id;
+        }
       }
 
       if (isFavourite) {
-        /**
-        * TODO: Добавить фильтрацию избранных статей текущего пользователя
-        */
+        // Статьи, которые лайкнул пользователь с этим id
+        if (!Types.ObjectId.isValid(isFavourite)) {
+          return next(new BadRequestError('Некорректный id в isFavourite'));
+        }
+        filter.favoredBy = new Types.ObjectId(isFavourite);
+      }
+
+      if (tags?.length) {
+        // Клиент присылает названия тегов, а в статье хранятся их id
+        const foundTags = await this.tagModel.find({ label: { $in: tags } });
+        filter.tags = { $in: foundTags.map((tag) => tag._id) };
       }
 
       const options: QueryOptions<IArticle> = {
@@ -82,20 +144,24 @@ export class ArticlesController {
       };
 
       switch (sort) {
-        /**
-        * TODO: Описать логику сортировки популярных товаров и по дате
-        */
+        case SortOption.Popular:
+          // Больше лайков — выше. При равенстве — сначала новые
+          options.sort = { favoredCount: -1, createdAt: -1 };
+          break;
+        case SortOption.Recent:
+        default:
+          options.sort = { createdAt: -1 };
+          break;
       }
 
-       /**
-        * TODO: Поиск с фильтрами и сортировками.
-        * Необходимо расширить поля tags и author перед возвратом данных на клиент
-        * Возвращает IArticle[]
-        */
-      res.send([]);
-    } catch (error) {
-    }
+      const articles = await this.articleModel
+        .find(filter, {}, options)
+        .populate(POPULATE);
 
+      return res.send(articles);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   findOne = async (
@@ -104,15 +170,18 @@ export class ArticlesController {
     next: NextFunction,
   ) => {
     try {
-      /**
-        * TODO: Поиск детальной статьи по id.
-        * Необходимо расширить поля tags и author перед возвратом данных на клиент
-        * Возвращает IArticle
-        */
-      return res.send(null);
-    } catch (error) {
-    }
+      const article = await this.articleModel
+        .findById(req.params.id)
+        .populate(POPULATE);
 
+      if (!article) {
+        return next(new NotFoundError());
+      }
+
+      return res.send(article);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   findOneBySlug = async (
@@ -121,15 +190,18 @@ export class ArticlesController {
     next: NextFunction,
   ) => {
     try {
-      /**
-        * TODO: Поиск детальной статьи по slug.
-        * Необходимо расширить поля tags и author перед возвратом данных на клиент
-        * Возвращает IArticle
-        */
-      return res.send(null);
-    } catch (error) {
-    }
+      const article = await this.articleModel
+        .findOne({ slug: req.params.slug })
+        .populate(POPULATE);
 
+      if (!article) {
+        return next(new NotFoundError());
+      }
+
+      return res.send(article);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   update = async (
@@ -139,17 +211,26 @@ export class ArticlesController {
   ) => {
     try {
       const body = req.body;
-      if (body.tags.length) {
+      if (body.tags?.length) {
         body.tags = await this.updateAndCreateTags(body.tags);
       }
-      /**
-      * TODO: Добавить функционал обновления статьи
-      * Возвращает обновленную статью типа IArticle
-      */
-      res.send(null);
-    } catch (error) {
-    }
 
+      const article = await this.articleModel.findById(req.params.id);
+
+      if (!article) {
+        return next(new NotFoundError());
+      }
+
+      // Меняем только присланные поля и сохраняем через save():
+      // так сработают проверки схемы и пересчитается поле link
+      article.set(body);
+      await article.save();
+
+      await article.populate(POPULATE);
+      return res.send(article);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   delete = async (
@@ -158,14 +239,20 @@ export class ArticlesController {
     next: NextFunction,
   ) => {
     try {
-      /**
-      * TODO: Добавить функционал удаления статьи
-      * Возвращает удаленную статью типа IArticle
-      */
-      res.status(200).send(null);
-    } catch (error) {
-    }
+      const article = await this.articleModel.findByIdAndDelete(req.params.id);
 
+      if (!article) {
+        return next(new NotFoundError());
+      }
+
+      // Комментарии удалённой статьи больше никому не нужны
+      await CommentModel.deleteMany({ article: article._id });
+
+      // Сайт после удаления ждёт ответ 204 («готово, без содержимого»)
+      return res.status(204).send();
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   likeArticle = async (
@@ -174,16 +261,30 @@ export class ArticlesController {
     next: NextFunction,
   ) => {
     try {
-      /**
-        * TODO: Добавление лайка к статье, добавляется id пользователя поставившего лайк в массив favoredBy, увеличивает поле favoredCount на 1
-        * Использовать $addToSet и $inc
-        * Необходимо расширить поля tags и author перед возвратом данных на клиент
-        * Возвращает IArticle
-        */
-      return res.status(201).send(null);
-    } catch (error) {
-    }
+      const userId = res.locals.user._id;
 
+      // Условие favoredBy: { $ne: userId } защищает от двойного лайка:
+      // если пользователь уже лайкал, счётчик не увеличится
+      let article = await this.articleModel
+        .findOneAndUpdate(
+          { _id: req.params.id, favoredBy: { $ne: userId } },
+          { $addToSet: { favoredBy: userId }, $inc: { favoredCount: 1 } },
+          { new: true },
+        )
+        .populate(POPULATE);
+
+      if (!article) {
+        // Либо статьи нет, либо лайк уже стоит — проверяем
+        article = await this.articleModel.findById(req.params.id).populate(POPULATE);
+        if (!article) {
+          return next(new NotFoundError());
+        }
+      }
+
+      return res.status(201).send(article);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
   };
 
   removeLike = async (
@@ -192,14 +293,28 @@ export class ArticlesController {
     next: NextFunction,
   ) => {
     try {
-      /**
-        * TODO: Удаление лайка у статьи, удаляет id пользователя поставившего лайк из массива favoredBy, уменьшает поле favoredCount на 1
-        * Использовать $pull и $inc
-        * Необходимо расширить поля tags и author перед возвратом данных на клиент
-        * Возвращает IArticle
-        */
-      return res.status(200).send(null);
+      const userId = res.locals.user._id;
+
+      // Снимаем лайк, только если он действительно стоял —
+      // так счётчик не уйдёт в минус
+      let article = await this.articleModel
+        .findOneAndUpdate(
+          { _id: req.params.id, favoredBy: userId },
+          { $pull: { favoredBy: userId }, $inc: { favoredCount: -1 } },
+          { new: true },
+        )
+        .populate(POPULATE);
+
+      if (!article) {
+        article = await this.articleModel.findById(req.params.id).populate(POPULATE);
+        if (!article) {
+          return next(new NotFoundError());
+        }
+      }
+
+      return res.status(200).send(article);
     } catch (error) {
+      return this.handleError(error, next);
     }
   };
 }
