@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { Error as MongooseError, FilterQuery, QueryOptions, Types } from 'mongoose';
 import { CommentModel } from '../comments/comments.model';
-import { SortOption } from '../common/validation';
+import { FiltersQuery, SortOption } from '../common/validation';
 import { BadRequestError } from '../errors/BadRequest';
 import { HttpError } from '../errors/Base';
 import { NotFoundError } from '../errors/NotFound';
@@ -138,30 +138,55 @@ export class ArticlesController {
         filter.tags = { $in: foundTags.map((tag) => tag._id) };
       }
 
-      const options: QueryOptions<IArticle> = {
-        limit,
-        skip: offset,
-      };
-
-      switch (sort) {
-        case SortOption.Popular:
-          // Больше лайков — выше. При равенстве — сначала новые
-          options.sort = { favoredCount: -1, createdAt: -1 };
-          break;
-        case SortOption.Recent:
-        default:
-          options.sort = { createdAt: -1 };
-          break;
-      }
-
       const articles = await this.articleModel
-        .find(filter, {}, options)
+        .find(filter, {}, this.pageOptions(limit, offset, sort))
         .populate(POPULATE);
 
       return res.send(articles);
     } catch (error) {
       return this.handleError(error, next);
     }
+  };
+
+  /**
+    * Лента подписок: статьи авторов, на которых подписан вошедший пользователь
+  */
+  getFeed = async (
+    req: Request<object, IArticle[], object, FiltersQuery>,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const { limit = 5, offset = 0, sort } = req.query;
+      // Список подписок лежит у пользователя, которого нашёл authMiddleware
+      const subscriptions = res.locals.user.usersSubscriptions ?? [];
+
+      const articles = await this.articleModel
+        .find(
+          { author: { $in: subscriptions } },
+          {},
+          this.pageOptions(limit, offset, sort),
+        )
+        .populate(POPULATE);
+
+      return res.send(articles);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
+  };
+
+  // Порция статей и порядок сортировки — общие для списка и ленты
+  private pageOptions = (limit: number, offset: number, sort?: SortOption) => {
+    const options: QueryOptions<IArticle> = { limit, skip: offset };
+
+    if (sort === SortOption.Popular) {
+      // Больше лайков — выше. При равенстве — сначала новые
+      options.sort = { favoredCount: -1, createdAt: -1 };
+    } else {
+      options.sort = { createdAt: -1 };
+    }
+
+    return options;
   };
 
   findOne = async (

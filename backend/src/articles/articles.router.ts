@@ -9,6 +9,7 @@ import { ArticleModel } from './articles.model';
 import {
   validateCreateArticleRequest,
   validateGetArticlesRequest,
+  validateGetFeedRequest,
   validateIdParams,
   validateSlugParams,
   validateUpdateArticleRequest,
@@ -55,6 +56,17 @@ articlesRouter.get(
   ARTICLES_PATH,
   validateGetArticlesRequest,
   controller.findAll,
+);
+
+/**
+  * Лента подписок (только для вошедших пользователей).
+  * Стоит выше маршрута /:id, чтобы слово «feed» не приняли за id
+*/
+articlesRouter.get(
+  ARTICLES_PATH + '/feed',
+  authMiddleware,
+  validateGetFeedRequest,
+  controller.getFeed,
 );
 
 /**

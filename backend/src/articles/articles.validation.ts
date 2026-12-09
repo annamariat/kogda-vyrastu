@@ -68,6 +68,16 @@ export const validateGetArticlesRequest = celebrate({
 });
 
 /**
+  * Проверка QUERY-параметров ленты подписок: только порция и сортировка
+*/
+export const validateGetFeedRequest = celebrate({
+  [Segments.QUERY]: {
+    ...filtersQueryValidationSchema,
+    limit: Joi.number().min(0).max(50).optional().default(5),
+  },
+});
+
+/**
   * Проверка slug в PARAMS при получении статьи
 */
 export const validateSlugParams = celebrate({
