@@ -10,6 +10,7 @@ import {
 import { DeletePostButton, EditPostButton } from '../ui-lib';
 import BarTags from './bar-tags';
 import Likes from './likes';
+import MarkdownText from './markdown-text';
 
 type TArticleProps = {
   slug: string;
@@ -89,20 +90,6 @@ const ArticleImage = styled.img`
   height: 100%;
 `;
 
-const ArticleBody = styled.p`
-  font-family: ${({ theme: { text18: { family } } }) => family};
-  font-size: ${({ theme: { text18: { size } } }) => size}px ;
-  line-height: ${({ theme: { text18: { height } } }) => height}px;
-  font-weight: ${({ theme: { text18: { weight } } }) => weight};
-  margin: 0;
-  @media screen and (max-width:768px) {
-    font-family: ${({ theme: { text16: { family } } }) => family};
-    font-size: ${({ theme: { text16: { size } } }) => size}px ;
-    line-height: ${({ theme: { text16: { height } } }) => height}px;
-    font-weight: ${({ theme: { text16: { weight } } }) => weight};
- }
-`;
-
 export const isLiked = (
   likes: string[] | undefined,
   currentUserId: string,
@@ -179,7 +166,7 @@ const Article: FC<TArticleProps> = ({ slug }) => {
       {article.image && (
         <ArticleImage src={article.image} />
       )}
-      <ArticleBody>{article.body}</ArticleBody>
+      <MarkdownText text={article.body} />
       <BarTags tagList={article.tags} />
     </ArticleContainer>
   );

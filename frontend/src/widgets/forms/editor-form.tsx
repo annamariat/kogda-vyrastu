@@ -7,7 +7,9 @@ import {
 } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useNavigate, useParams } from 'react-router-dom';
+import styled from 'styled-components';
 import { useDispatch, useSelector } from '../../services/hooks';
+import MarkdownText from '../markdown-text';
 
 import {
   articleDeleteClear,
@@ -45,6 +47,33 @@ import {
   SavePostButton,
 } from '../../ui-lib';
 
+const MarkdownBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: -12px;
+  color: ${({ theme }) => theme.secondaryText};
+  font-size: 14px;
+`;
+
+const PreviewToggle = styled.button`
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: ${({ theme }) => theme.button.blue.default};
+`;
+
+const PreviewBox = styled.div`
+  min-height: 300px;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.secondaryText};
+`;
+
 const EditorForm: FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -63,6 +92,8 @@ const EditorForm: FC = () => {
   const initialArticle = useSelector((state) => state.view.article);
   const [isPosted, setPostRequested] = useState(false);
   const [isRemoving, setRemoveState] = useState(false);
+  // Предпросмотр: показать, как будет выглядеть текст с разметкой Markdown
+  const [isPreview, setPreview] = useState(false);
 
   useEffect(() => {
     if (initialArticle?.tags) {
@@ -160,6 +191,9 @@ const EditorForm: FC = () => {
     return 'newArticle';
   };
 
+  const bodyValue = body === '' ? '' : body || initialArticle?.body || '';
+  const previewToggleId = isPreview ? 'markdownEdit' : 'markdownPreview';
+
   return (
     <FormContainer>
       <FormTitle>
@@ -179,10 +213,23 @@ const EditorForm: FC = () => {
           <FieldUrl
             value={image === '' ? '' : image || initialArticle?.image || ''}
             onChange={onChangeImage} />
-          <FieldTextArticle
-            value={body === '' ? '' : body || initialArticle?.body || ''}
-            onChange={onChangeBody}
-            minHeight={300} />
+          {isPreview && (
+            <PreviewBox>
+              <MarkdownText text={bodyValue} />
+            </PreviewBox>
+          )}
+          {!isPreview && (
+            <FieldTextArticle
+              value={bodyValue}
+              onChange={onChangeBody}
+              minHeight={300} />
+          )}
+          <MarkdownBar>
+            <FormattedMessage id='markdownHint' />
+            <PreviewToggle type='button' onClick={() => setPreview(!isPreview)}>
+              <FormattedMessage id={previewToggleId} />
+            </PreviewToggle>
+          </MarkdownBar>
           <FieldTags
             value={tags === '' ? '' : tags || ''}
             onChange={onChangeTags} />
