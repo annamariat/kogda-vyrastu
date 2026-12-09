@@ -9,18 +9,24 @@ import {
 import { AppThunk } from '../store/store.types';
 import { makeErrorObject } from '../services/helpers';
 import { TAPIError } from '../services/api.types';
-import { Article, ArticlesQueryFilter, getFeed } from '../services/api/articles';
+import { ArticlesQueryFilter, getFeed } from '../services/api/articles';
 
+/**
+  * Лента подписок. Как и общая лента, грузится порциями:
+  * следующая порция начинается после уже загруженных статей
+*/
 const getPrivateFeedThunk: AppThunk = (
   params: ArticlesQueryFilter,
-) => async (dispatch) => {
+) => async (dispatch, getState) => {
   try {
+    const { view: { feed } } = getState();
+
     batch(() => {
       dispatch(privateFeedRequested());
     });
-    const articles = await getFeed(params);
+    const articles = await getFeed({ offset: (feed ?? []).length, ...params });
     batch(() => {
-      dispatch(setViewFeed(articles as unknown as Article[]));
+      dispatch(setViewFeed([...(feed ?? []), ...articles]));
       dispatch(privateFeedSucceeded());
     });
   } catch (error) {

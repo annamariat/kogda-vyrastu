@@ -43,5 +43,16 @@ usersRouter.delete(
   authMiddleware,
   controller.removeSubscription(SubscriptionType.User),
 );
+// Подписка на тег: контроллер это уже умеет, не хватало только маршрутов
+usersRouter.post(
+  USERS_PATH + '/subscriptions/tag/:id',
+  authMiddleware,
+  controller.addSubscription(SubscriptionType.Tag),
+);
+usersRouter.delete(
+  USERS_PATH + '/subscriptions/tag/:id',
+  authMiddleware,
+  controller.removeSubscription(SubscriptionType.Tag),
+);
 
 export default usersRouter;

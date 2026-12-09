@@ -16,6 +16,7 @@ import {
   LogoutIcon,
   HomeIcon,
   LoginIcon,
+  CheckIcon,
 } from './icons';
 import { getPropOnCondition, setColor } from '../services/helpers';
 import useMouseEvents from '../services/hooks/use-mouse-events';
@@ -294,6 +295,23 @@ export const MenuSettingsButton : FC<TButtonProps> = ({ onClick, disabled = fals
         distance={iconDistance} />
       <RegularText size='large' weight={500}>
         <FormattedMessage id='settings' />
+      </RegularText>
+    </MenuButton>
+  );
+};
+
+export const MenuSubscriptionsButton : FC<TButtonProps> = ({ onClick, disabled = false }) => {
+  const theme = useTheme();
+  return (
+    <MenuButton
+      colorScheme='menu'
+      disabled={disabled}
+      onClick={onClick}>
+      <CheckIcon
+        color={theme.button.menu.font}
+        distance={iconDistance} />
+      <RegularText size='large' weight={500}>
+        <FormattedMessage id='subscriptions' />
       </RegularText>
     </MenuButton>
   );

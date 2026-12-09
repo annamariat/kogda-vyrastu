@@ -3,7 +3,9 @@ import { FormattedMessage } from 'react-intl';
 import styled from 'styled-components';
 import { ArticlesQueryFilter } from '../services/api/articles';
 import { useDispatch, useSelector } from '../services/hooks';
-import { addLikeThunk, deleteLikeThunk, getPublicFeedThunk } from '../thunks';
+import {
+  addLikeThunk, deleteLikeThunk, getPrivateFeedThunk, getPublicFeedThunk,
+} from '../thunks';
 import { RegularText } from '../ui-lib';
 import { BasicNormalButton } from '../ui-lib/buttons';
 import { isLiked } from './article';
@@ -40,27 +42,44 @@ const ItemWrapper = styled.li`
 interface FeedRibbonProps {
   // eslint-disable-next-line react/require-default-props
   filters?: ArticlesQueryFilter;
+  // true — лента подписок, false — общая лента
+  // eslint-disable-next-line react/require-default-props
+  isPrivate?: boolean;
 }
 
-const FeedRibbon : FC<FeedRibbonProps> = ({ filters = {} }) => {
+const FeedRibbon : FC<FeedRibbonProps> = ({ filters = {}, isPrivate = false }) => {
   const dispatch = useDispatch();
   const posts = useSelector((state) => state.view.feed) || [];
   const currentUser = useSelector((state) => state.profile);
 
-  const isFeedLoading = useSelector((state) => state.api.isPublicFeedFetching);
-  const { isPublicFeedFetching } = useSelector((state) => state.api);
+  const isFeedLoading = useSelector((state) => (isPrivate
+    ? state.api.isPrivateFeedFetching
+    : state.api.isPublicFeedFetching));
 
   const fetchMorePosts = () => {
-    dispatch(getPublicFeedThunk(filters));
+    if (isPrivate) {
+      dispatch(getPrivateFeedThunk(filters));
+    } else {
+      dispatch(getPublicFeedThunk(filters));
+    }
   };
 
-  if (!posts.length && isPublicFeedFetching) {
+  if (!posts.length && isFeedLoading) {
     return (
       <RegularText size='large' weight={500}>
         <FormattedMessage id='loading' />
       </RegularText>
     );
   }
+  // В ленте подписок пока пусто: подсказываем, как её наполнить
+  if (!posts.length && isPrivate) {
+    return (
+      <RegularText size='large' weight={500}>
+        <FormattedMessage id='emptySubscriptions' />
+      </RegularText>
+    );
+  }
+
   return (
     <ScrollRibbon>
       <RibbonWrapper>

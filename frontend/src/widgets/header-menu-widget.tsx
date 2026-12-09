@@ -5,7 +5,7 @@ import { batch } from 'react-redux';
 import { remove as logout } from '../services/auth';
 
 import {
-  OpenMenuButton, MenuSettingsButton, MenuNewPostButton, MenuLogoutButton,
+  OpenMenuButton, MenuSettingsButton, MenuSubscriptionsButton, MenuNewPostButton, MenuLogoutButton,
 } from '../ui-lib';
 import { useDispatch, useSelector } from '../services/hooks';
 import {
@@ -36,6 +36,7 @@ const HeaderMenuWidget : FC = () => {
   const { nickname, username, image } = useSelector((store) => store.profile);
   const { isLoggedIn } = useSelector((state) => state.system);
   const onProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate(`/profile/${username || ''}`);
+  const onSubscriptionsClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/subscriptions');
   const onUpdateProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/settings');
   const onNewPostClick : MouseEventHandler<HTMLButtonElement> = () => {
     dispatch(clearViewArticle());
@@ -60,6 +61,7 @@ const HeaderMenuWidget : FC = () => {
     <HeaderMenuWrapper>
       <OpenMenuButton onClick={onProfileClick} name={(nickname ?? username) || ''} image={image || ''} />
       <MenuNewPostButton onClick={onNewPostClick} />
+      <MenuSubscriptionsButton onClick={onSubscriptionsClick} />
       <MenuSettingsButton onClick={onUpdateProfileClick} />
       <MenuLogoutButton onClick={onLogoutClick} />
     </HeaderMenuWrapper>

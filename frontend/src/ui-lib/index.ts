@@ -35,6 +35,7 @@ import {
   ConfirmDeleteButton,
   MenuNewPostButton,
   MenuSettingsButton,
+  MenuSubscriptionsButton,
   MenuLogoutButton,
 } from './buttons';
 
@@ -123,6 +124,7 @@ export {
   RegularText,
   MenuNewPostButton,
   MenuSettingsButton,
+  MenuSubscriptionsButton,
   MenuLogoutButton,
   FieldTextComment,
 };

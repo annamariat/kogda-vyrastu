@@ -149,7 +149,8 @@ export class ArticlesController {
   };
 
   /**
-    * Лента подписок: статьи авторов, на которых подписан вошедший пользователь
+    * Лента подписок: статьи авторов и тегов, на которые подписан
+    * вошедший пользователь
   */
   getFeed = async (
     req: Request<object, IArticle[], object, FiltersQuery>,
@@ -158,12 +159,18 @@ export class ArticlesController {
   ) => {
     try {
       const { limit = 5, offset = 0, sort } = req.query;
-      // Список подписок лежит у пользователя, которого нашёл authMiddleware
-      const subscriptions = res.locals.user.usersSubscriptions ?? [];
+      // Списки подписок лежат у пользователя, которого нашёл authMiddleware
+      const { usersSubscriptions = [], tagsSubscriptions = [] } = res.locals.user;
 
       const articles = await this.articleModel
         .find(
-          { author: { $in: subscriptions } },
+          {
+            // Подходит статья, у которой нужный автор ИЛИ хотя бы один нужный тег
+            $or: [
+              { author: { $in: usersSubscriptions } },
+              { tags: { $in: tagsSubscriptions } },
+            ],
+          },
           {},
           this.pageOptions(limit, offset, sort),
         )
