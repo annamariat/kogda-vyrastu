@@ -32,6 +32,9 @@ export interface CreateUserDto {
   password: string;
 
   nickname?: string;
+
+  // Код приглашения: без него зарегистрироваться нельзя
+  inviteCode: string;
 }
 export const post = (createUserDto: CreateUserDto) => usersAPI
   .post<User>('', createUserDto)

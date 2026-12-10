@@ -6,6 +6,7 @@ import { ForbiddenError } from '../errors/Forbidden';
 import { HttpError } from '../errors/Base';
 import { NotFoundError } from '../errors/NotFound';
 import { ServerError } from '../errors/ServerError';
+import { InviteModel } from '../invites/invites.model';
 import { SubscriptionType } from '../types/subscription-type';
 import { IUser, UserModel } from './users.model';
 import type { CreateUserBody, UpdateUserBody } from './users.validation';
@@ -18,13 +19,30 @@ export class UsersController {
     res: Response,
     next: NextFunction,
   ) => {
+    // id будущего пользователя знаем заранее, чтобы сразу «занять» приглашение
+    const userId = new Types.ObjectId();
+    let inviteId: Types.ObjectId | null = null;
     try {
-      const { email, username, password, nickname } = req.body;
+      const {
+        email, username, password, nickname, inviteCode,
+      } = req.body;
+
+      // Одним действием находим свободный код и отмечаем его использованным:
+      // так по одному коду не смогут зарегистрироваться двое
+      const invite = await InviteModel.findOneAndUpdate(
+        { code: inviteCode.trim().toUpperCase(), usedBy: null },
+        { usedBy: userId },
+      );
+      if (!invite) {
+        return next(new BadRequestError('Код приглашения не найден или уже использован'));
+      }
+      inviteId = invite._id;
 
       const salt = await bcrypt.genSalt();
       const hashedPassword = await UserModel.hashPassword(password, salt);
 
       const user = await this.userModel.create({
+        _id: userId,
         email,
         username,
         password: hashedPassword,
@@ -40,6 +58,10 @@ export class UsersController {
 
       res.status(201).send(copy);
     } catch (err) {
+      // Регистрация не удалась — освобождаем приглашение
+      if (inviteId) {
+        await InviteModel.updateOne({ _id: inviteId }, { usedBy: null });
+      }
       if (err.code === 11000) {
         return next(new BadRequestError('User already exists'));
       }

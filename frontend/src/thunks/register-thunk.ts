@@ -21,11 +21,16 @@ const registerThunk: AppThunk = () => async (dispatch, getState) => {
   const emailReg = reg.email ?? '';
   const passwordReg = reg.password ?? '';
   const nicknameReg = reg.nickname ?? '';
+  const inviteCodeReg = reg.inviteCode ?? '';
 
   dispatch(userRegistrationRequested());
   try {
     const user = await createUser({
-      username: usernameReg, email: emailReg, password: passwordReg, nickname: nicknameReg,
+      username: usernameReg,
+      email: emailReg,
+      password: passwordReg,
+      nickname: nicknameReg,
+      inviteCode: inviteCodeReg,
     });
 
     const tokens = await login({ email: emailReg, password: passwordReg });

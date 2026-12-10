@@ -48,6 +48,7 @@ import {
   FieldDescriptionArticle,
   FieldTags,
   FieldNick,
+  FieldInviteCode,
   FieldProfileImage,
 }
   from './inputs/input-fields';
@@ -109,6 +110,7 @@ export {
   FieldEmail,
   FieldPassword,
   FieldNick,
+  FieldInviteCode,
   FieldNameArticle,
   FieldDescriptionArticle,
   FieldTags,

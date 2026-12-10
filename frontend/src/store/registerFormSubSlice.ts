@@ -5,6 +5,7 @@ type TRegisterFormState = {
   email: string | null,
   password: string | null,
   nickname: string | null,
+  inviteCode: string | null,
 };
 
 const initialState: TRegisterFormState = {
@@ -12,6 +13,7 @@ const initialState: TRegisterFormState = {
   email: null,
   password: null,
   nickname: null,
+  inviteCode: null,
 };
 
 const registerFormSubSlice = createSlice({
@@ -32,6 +34,9 @@ const registerFormSubSlice = createSlice({
     changeNicknameRegister: (state, action: PayloadAction<string>) => ({
       ...state, nickname: action.payload,
     }),
+    changeInviteCodeRegister: (state, action: PayloadAction<string>) => ({
+      ...state, inviteCode: action.payload,
+    }),
     resetFormRegister: (state) => ({
       ...state, ...initialState,
     }),
@@ -44,6 +49,7 @@ export const {
   changeEmailRegister,
   changePasswordRegister,
   changeNicknameRegister,
+  changeInviteCodeRegister,
   resetFormRegister,
 } = registerFormSubSlice.actions;
 export default registerReducer;

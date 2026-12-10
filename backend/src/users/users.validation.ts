@@ -5,6 +5,7 @@ export interface CreateUserBody {
   username: string;
   password: string;
   nickname: string;
+  inviteCode: string;
 }
 
 export const validateCreateUserRequest = celebrate({
@@ -13,6 +14,8 @@ export const validateCreateUserRequest = celebrate({
     username: Joi.string().alphanum().min(3).max(16).required(),
     nickname: Joi.string().alphanum().min(3).max(16).required(),
     password: Joi.string().required(),
+    // Регистрация только по приглашению
+    inviteCode: Joi.string().trim().required(),
   },
 });
 

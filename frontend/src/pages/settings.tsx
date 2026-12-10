@@ -2,12 +2,14 @@ import React from 'react';
 import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import SettingsForm from '../widgets/forms/settings-form';
+import InviteWidget from '../widgets/invite-widget';
 import { useSelector } from '../services/hooks';
 
 const Page = styled.section`
   width: 100%;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
 `;
 
 const Settings = () => {
@@ -26,6 +28,7 @@ const Settings = () => {
   return (
     <Page>
       <SettingsForm />
+      <InviteWidget />
     </Page>
   );
 };

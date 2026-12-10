@@ -9,6 +9,7 @@ import config from './config';
 import { errorsHandler } from './middlewares/errors';
 import tagsRouter from './tags/tags.router';
 import uploadsRouter from './uploads/uploads.router';
+import invitesRouter from './invites/invites.router';
 import usersRouter from './users/users.router';
 
 // Ensure virtual fields are serialised.
@@ -34,6 +35,7 @@ app.use(usersRouter);
 app.use(articlesRouter);
 app.use(commentsRouter);
 app.use(tagsRouter);
+app.use(invitesRouter);
 
 app.use(errorsHandler);
 
