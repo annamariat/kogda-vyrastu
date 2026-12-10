@@ -17,6 +17,7 @@ import {
 } from '../../store';
 
 import { patchCurrentUserThunk } from '../../thunks';
+import ImageUploadButton from '../image-upload-button';
 
 import {
   ButtonContainer,
@@ -101,6 +102,7 @@ const SettingsForm: FC = () => {
       <Form onSubmit={submitForm}>
         <InputFieldset rowGap={16}>
           <FieldProfileImage value={image ?? ''} onChange={changeImage} />
+          <ImageUploadButton onUploaded={(url) => dispatch(setImageProfile(url))} />
           <FieldLogin value={username ?? ''} onChange={changeUsername} />
           <FieldNick value={nickname ?? ''} onChange={changeNickname} />
           <FieldAboutUser

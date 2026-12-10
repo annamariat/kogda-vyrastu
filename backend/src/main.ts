@@ -8,6 +8,7 @@ import commentsRouter from './comments/comments.router';
 import config from './config';
 import { errorsHandler } from './middlewares/errors';
 import tagsRouter from './tags/tags.router';
+import uploadsRouter from './uploads/uploads.router';
 import usersRouter from './users/users.router';
 
 // Ensure virtual fields are serialised.
@@ -21,6 +22,9 @@ app.disable('x-powered-by');
 
 app.use(helmet());
 app.use(cors());
+
+// Загрузка картинок стоит до общего express.json: у неё свой лимит размера
+app.use(uploadsRouter);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

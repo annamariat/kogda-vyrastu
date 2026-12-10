@@ -10,6 +10,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { useDispatch, useSelector } from '../../services/hooks';
 import MarkdownText from '../markdown-text';
+import ImageUploadButton from '../image-upload-button';
 
 import {
   articleDeleteClear,
@@ -213,6 +214,7 @@ const EditorForm: FC = () => {
           <FieldUrl
             value={image === '' ? '' : image || initialArticle?.image || ''}
             onChange={onChangeImage} />
+          <ImageUploadButton onUploaded={(url) => dispatch(setImage(url))} />
           {isPreview && (
             <PreviewBox>
               <MarkdownText text={bodyValue} />
