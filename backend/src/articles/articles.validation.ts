@@ -30,7 +30,8 @@ const articleFields = {
   body: Joi.string().min(1),
   // Пустая строка — «картинки нет», иначе это должна быть ссылка
   image: Joi.string().uri({ scheme: ['http', 'https'] }).allow(''),
-  tags: Joi.array().items(Joi.string().trim().min(1)),
+  // Пустые теги разрешаем и потом отбрасываем: форма без тегов присылает [""]
+  tags: Joi.array().items(Joi.string().trim().allow('')),
 };
 
 /**

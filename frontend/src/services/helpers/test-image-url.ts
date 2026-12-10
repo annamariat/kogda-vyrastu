@@ -1,7 +1,16 @@
+/**
+  * Можно ли показать картинку по этой ссылке: подходит любая ссылка http(s).
+  * Раньше проверка требовала точку в адресе сайта и расширение файла,
+  * поэтому не пропускала localhost (загруженные картинки), WebP
+  * и ссылки без расширения.
+*/
 const testImageUrl = (url: string) : boolean => {
-  const urlTest = '^(?:http(s)?:\\/\\/)?[\\w.-]+(?:\\.[\\w.-]+)+[\\w\\-._~:/?#[\\]@!$&\'()*+,;=.]+$';
-  const imgTest = '.(png|gif|jpe?g|bmp)';
-  return !!url.match(urlTest) && !!url.match(imgTest);
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
 };
 
 export default testImageUrl;

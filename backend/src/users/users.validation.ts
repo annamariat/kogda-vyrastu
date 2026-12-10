@@ -1,5 +1,4 @@
 import { celebrate, Joi, Segments } from 'celebrate';
-import { Role } from '../types/role';
 
 export interface CreateUserBody {
   email: string;
@@ -22,8 +21,8 @@ export interface UpdateUserBody {
   username?: string;
   email?: string;
   bio?: string;
+  image?: string;
   password?: string;
-  role?: Role[];
 }
 
 export const validateUpdateUserRequest = celebrate({
@@ -32,10 +31,10 @@ export const validateUpdateUserRequest = celebrate({
     username: Joi.string().min(3).max(16).optional(),
     email: Joi.string().email().optional(),
     bio: Joi.string().min(3).max(100).optional(),
+    // Аватарка: ссылка http(s) или пустая строка («без аватарки»)
+    image: Joi.string().uri({ scheme: ['http', 'https'] }).allow('').optional(),
     password: Joi.string().optional(),
-    role: Joi.array()
-      .items(Joi.string().valid(...Object.values(Role)))
-      .optional(),
+    // Роли здесь не меняются: это может только администратор
   },
 });
 

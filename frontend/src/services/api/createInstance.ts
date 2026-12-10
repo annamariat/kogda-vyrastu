@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { patch as refreshTokens } from './auth-tokens';
+import { patch as refreshTokens, Tokens } from './auth-tokens';
 import { get, set } from '../auth';
 import { BASE_URL, DEFAULT_CONFIG } from './config';
 
@@ -21,6 +21,9 @@ export const authInterceptor = (
   } as InternalAxiosRequestConfig<any>;
 };
 
+// Общий запрос на продление токенов, пока он выполняется
+let refreshPromise: Promise<Tokens> | null = null;
+
 export const refreshTokenInterceptor = async (error: AxiosError) => {
   const config = error?.config;
 
@@ -39,9 +42,20 @@ export const refreshTokenInterceptor = async (error: AxiosError) => {
       return Promise.reject(error);
     }
 
-    const tokens = await refreshTokens(refreshToken);
-
-    set(tokens);
+    // Если несколько запросов одновременно получили 401, продлеваем токены
+    // один раз и все ждут этот общий результат. Иначе второй запрос придёт
+    // со старым refresh-токеном, который сервер уже заменил, и нас выкинет
+    if (!refreshPromise) {
+      refreshPromise = refreshTokens(refreshToken)
+        .then((newTokens) => {
+          set(newTokens);
+          return newTokens;
+        })
+        .finally(() => {
+          refreshPromise = null;
+        });
+    }
+    const tokens = await refreshPromise;
 
     return axios({
       ...config,

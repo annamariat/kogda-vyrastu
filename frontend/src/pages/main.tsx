@@ -7,6 +7,7 @@ import { batch } from 'react-redux';
 import styled from 'styled-components';
 import { desktopBreakpoint, mobileViewThreshold, tabletBreakpoint } from '../constants';
 import { useDispatch, useSelector } from '../services/hooks';
+import { clearViewFeed } from '../store';
 import {
   getPublicFeedThunk,
   setNewPostsThunk,
@@ -87,6 +88,9 @@ const Main: FC = () => {
   const articles = useSelector((state) => state.view.feed);
   useEffect(() => {
     batch(() => {
+      // Загружаем ленту с начала: в памяти могли остаться статьи
+      // с прошлого посещения, и новая статья тогда не появилась бы сверху
+      dispatch(clearViewFeed());
       dispatch(getPublicFeedThunk());
       dispatch(setNewPostsThunk());
     });
