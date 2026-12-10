@@ -7,7 +7,7 @@ import { Role } from '../services/api/users';
 
 import {
   OpenMenuButton, MenuSettingsButton, MenuSubscriptionsButton, MenuNewPostButton, MenuLogoutButton,
-  MenuAdminButton,
+  MenuAdminButton, MenuModerationButton,
 } from '../ui-lib';
 import { useDispatch, useSelector } from '../services/hooks';
 import {
@@ -42,6 +42,7 @@ const HeaderMenuWidget : FC = () => {
   const { isLoggedIn } = useSelector((state) => state.system);
   const onProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate(`/profile/${username || ''}`);
   const onSubscriptionsClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/subscriptions');
+  const onModerationClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/moderation');
   const onAdminClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/admin');
   const onUpdateProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/settings');
   const onNewPostClick : MouseEventHandler<HTMLButtonElement> = () => {
@@ -68,6 +69,7 @@ const HeaderMenuWidget : FC = () => {
       <OpenMenuButton onClick={onProfileClick} name={(nickname ?? username) || ''} image={image || ''} />
       <MenuNewPostButton onClick={onNewPostClick} />
       <MenuSubscriptionsButton onClick={onSubscriptionsClick} />
+      {isAdmin && <MenuModerationButton onClick={onModerationClick} />}
       {isAdmin && <MenuAdminButton onClick={onAdminClick} />}
       <MenuSettingsButton onClick={onUpdateProfileClick} />
       <MenuLogoutButton onClick={onLogoutClick} />

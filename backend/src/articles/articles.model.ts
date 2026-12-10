@@ -99,8 +99,8 @@ const articleSchema = new Schema<IArticle>(
       type: String,
       enum: Object.values(PublishState),
       required: true,
-      // Модерации пока нет, поэтому статья сразу опубликована
-      default: PublishState.Published,
+      // Премодерация: новая статья ждёт одобрения администратора
+      default: PublishState.Pending,
     },
   },
   {

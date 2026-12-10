@@ -1,7 +1,12 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { ForbiddenError } from '../errors/Forbidden';
 import { NotFoundError } from '../errors/NotFound';
-import { authMiddleware } from '../middlewares/auth';
+import {
+  authMiddleware,
+  optionalAuthMiddleware,
+  roleGuardMiddleware,
+} from '../middlewares/auth';
+import { Role } from '../types/role';
 import { TagModel } from '../tags/tags.model';
 import { UserModel } from '../users/users.model';
 import { ArticlesController } from './articles.controller';
@@ -10,6 +15,7 @@ import {
   validateCreateArticleRequest,
   validateGetArticlesRequest,
   validateGetFeedRequest,
+  validateSetStateRequest,
   validateIdParams,
   validateSlugParams,
   validateUpdateArticleRequest,
@@ -54,6 +60,7 @@ const articleAuthorOnly = async (
 */
 articlesRouter.get(
   ARTICLES_PATH,
+  optionalAuthMiddleware,
   validateGetArticlesRequest,
   controller.findAll,
 );
@@ -75,6 +82,7 @@ articlesRouter.get(
 */
 articlesRouter.get(
   ARTICLES_PATH + '/slug/:slug',
+  optionalAuthMiddleware,
   validateSlugParams,
   controller.findOneBySlug,
 );
@@ -84,6 +92,7 @@ articlesRouter.get(
 */
 articlesRouter.get(
   ARTICLES_PATH + '/:id',
+  optionalAuthMiddleware,
   validateIdParams,
   controller.findOne,
 );
@@ -108,6 +117,18 @@ articlesRouter.patch(
   validateUpdateArticleRequest,
   articleAuthorOnly,
   controller.update,
+);
+
+/**
+  * Модерация статьи (только администраторы)
+*/
+articlesRouter.patch(
+  ARTICLES_PATH + '/:id/state',
+  authMiddleware,
+  roleGuardMiddleware(Role.Admin),
+  validateIdParams,
+  validateSetStateRequest,
+  controller.setState,
 );
 
 /**

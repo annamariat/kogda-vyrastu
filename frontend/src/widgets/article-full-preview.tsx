@@ -9,6 +9,7 @@ import { Divider } from '../ui-lib';
 import { isLiked } from './article';
 import AuthorHeadingWidget from './author-heading-widget';
 import BarTags from './bar-tags';
+import ArticleStateBadge from './article-state-badge';
 
 const ArticleCardContainer = styled.div`
     width: 700px;
@@ -148,6 +149,7 @@ const ArticleFullPreview: FC<TArticleFullPreview> = ({ article, onLikeClick }) =
         isLiked={favorite!}
         likesCount={article.favoredCount}
         onLikeClick={onLikeClick} />
+      <ArticleStateBadge state={article.state} />
       <ContentContainer image={article.image}>
         <ArticleName>{article.title}</ArticleName>
         {article.image && <ArticleImage src={article.image} />}

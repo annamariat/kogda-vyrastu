@@ -1,4 +1,5 @@
 import { celebrate, Joi, Segments } from 'celebrate';
+import { PublishState } from '../types/publish-state';
 import {
   FiltersQuery,
   filtersQueryValidationSchema,
@@ -20,6 +21,12 @@ export interface GetArticlesQuery extends FiltersQuery {
   tags?: string[];
   // По Swagger сюда передают id пользователя: «статьи, которые он лайкнул»
   isFavourite?: string;
+  // Только для администраторов: статьи в нужном состоянии (например, pending)
+  state?: PublishState;
+}
+
+export interface SetStateBody {
+  state: PublishState.Published | PublishState.Declined | PublishState.Pending;
 }
 
 // Поля статьи и их правила — повторяют схему mongoose
@@ -65,6 +72,19 @@ export const validateGetArticlesRequest = celebrate({
     // Один тег придёт строкой, несколько — массивом. Приводим всё к массиву
     tags: Joi.array().items(Joi.string()).single().optional(),
     isFavourite: Joi.string().optional(),
+    state: Joi.string().valid(...Object.values(PublishState)).optional(),
+  },
+});
+
+/**
+  * Модерация: одобрить (published), отклонить (declined)
+  * или снять с публикации — вернуть на модерацию (pending)
+*/
+export const validateSetStateRequest = celebrate({
+  [Segments.BODY]: {
+    state: Joi.string()
+      .valid(PublishState.Published, PublishState.Declined, PublishState.Pending)
+      .required(),
   },
 });
 

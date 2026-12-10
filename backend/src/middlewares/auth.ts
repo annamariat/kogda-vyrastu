@@ -96,3 +96,34 @@ export function currentUserAccessMiddleware<T>(
     next();
   };
 }
+
+/**
+  * Как authMiddleware, но гостя пропускает дальше без ошибки.
+  * Нужен там, где гость и вошедший видят разное (например, статьи на модерации).
+*/
+export async function optionalAuthMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const { authorization } = req.headers;
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return next();
+  }
+  try {
+    const payload = jwt.verify(
+      authorization.replace('Bearer ', ''),
+      config.get('jwt.accessSecret'),
+    ) as jwt.JwtPayload;
+    const user = await UserModel.findOne(
+      { _id: new Types.ObjectId(payload.sub) },
+      { password: 0, salt: 0 },
+    );
+    if (user) {
+      res.locals.user = user;
+    }
+  } catch (err) {
+    // Просроченный или чужой токен — просто считаем человека гостем
+  }
+  return next();
+}

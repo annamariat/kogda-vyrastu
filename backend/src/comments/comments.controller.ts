@@ -139,6 +139,11 @@ export class CommentsController {
         article: new Types.ObjectId(articleId),
       }, { new: true });
 
+      // Удалять может автор комментария или администратор (см. роутер)
+      if (!comment) {
+        return next(new NotFoundError());
+      }
+
       if (comment.parent) {
         const parent = await this.commentModel.findById(comment.parent);
 
@@ -147,10 +152,6 @@ export class CommentsController {
         );
 
         await parent.save();
-      }
-
-      if (!comment) {
-        next(new NotFoundError());
       }
 
       res.status(204).send(comment);

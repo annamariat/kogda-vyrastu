@@ -91,6 +91,7 @@ const EditorForm: FC = () => {
   } = useSelector((state) => state.api);
   const { slug } = useParams();
   const initialArticle = useSelector((state) => state.view.article);
+  const myUsername = useSelector((state) => state.profile.username);
   const [isPosted, setPostRequested] = useState(false);
   const [isRemoving, setRemoveState] = useState(false);
   // Предпросмотр: показать, как будет выглядеть текст с разметкой Markdown
@@ -107,10 +108,11 @@ const EditorForm: FC = () => {
     () => {
       if (isPosted && isArticlePatchingSucceeded) {
         dispatch(articlePatchClear());
-        navigate('/');
+        // Статья ушла на модерацию — показываем её в профиле с меткой
+        navigate(`/profile/${myUsername}`);
       } else if (isPosted && isArticlePostingSucceeded) {
         dispatch(articlePostClear());
-        navigate('/');
+        navigate(`/profile/${myUsername}`);
       } else if (isArticleRemoved && isRemoving) {
         dispatch(articleDeleteClear());
         navigate('/');
@@ -123,6 +125,7 @@ const EditorForm: FC = () => {
       isArticlePostingSucceeded,
       isArticlePatchingSucceeded,
       isArticleRemoved,
+      myUsername,
       isRemoving],
   );
 

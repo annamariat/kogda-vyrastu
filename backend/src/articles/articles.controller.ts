@@ -5,18 +5,34 @@ import { FiltersQuery, SortOption } from '../common/validation';
 import { BadRequestError } from '../errors/BadRequest';
 import { HttpError } from '../errors/Base';
 import { NotFoundError } from '../errors/NotFound';
+import { ForbiddenError } from '../errors/Forbidden';
 import { ServerError } from '../errors/ServerError';
+import { UnauthorizedError } from '../errors/Unauthorized';
+import { PublishState } from '../types/publish-state';
+import { Role } from '../types/role';
 import type { TagModel } from '../tags/tags.model';
 import type { UserModel } from '../users/users.model';
 import type { ArticleModel, IArticle } from './articles.model';
 import {
   CreateArticleBody,
   GetArticlesQuery,
+  SetStateBody,
   UpdateArticleBody,
 } from './articles.validation';
 
 // Какие связанные данные подставлять в статью вместо голых id
 const POPULATE = ['author', 'tags'];
+
+// Вошедший пользователь (если есть) — администратор?
+const isAdmin = (res: Response) => !!res.locals.user?.roles?.includes(Role.Admin);
+
+// Статью не в публикации видят только её автор и администраторы
+const canSeeArticle = (res: Response, article: IArticle) => {
+  if (article.state === PublishState.Published) return true;
+  if (isAdmin(res)) return true;
+  const authorId = String((article.author as any)?._id ?? article.author);
+  return !!res.locals.user && authorId === String(res.locals.user._id);
+};
 
 export class ArticlesController {
   constructor(
@@ -106,9 +122,26 @@ export class ArticlesController {
         author,
         tags,
         isFavourite,
+        state,
       } = req.query;
 
       const filter: FilterQuery<IArticle> = {};
+
+      if (state) {
+        // Статьи на модерации и отклонённые выбирает только администратор.
+        // Без входа (или с просроченным токеном) — 401: сайт продлит токен
+        // и повторит запрос
+        if (!res.locals.user) {
+          return next(new UnauthorizedError());
+        }
+        if (!isAdmin(res)) {
+          return next(new ForbiddenError());
+        }
+        filter.state = state;
+      } else {
+        // Всем остальным — только опубликованные
+        filter.state = PublishState.Published;
+      }
 
       if (author) {
         // По Swagger сюда приходит id, а страница профиля передаёт имя
@@ -121,6 +154,11 @@ export class ArticlesController {
             return res.send([]);
           }
           filter.author = user._id;
+        }
+        // Автор в своём профиле видит и свои статьи на модерации,
+        // и отклонённые — чтобы знать, что с ними
+        if (!state && res.locals.user && String(filter.author) === String(res.locals.user._id)) {
+          delete filter.state;
         }
       }
 
@@ -166,6 +204,7 @@ export class ArticlesController {
         .find(
           {
             // Подходит статья, у которой нужный автор ИЛИ хотя бы один нужный тег
+            state: PublishState.Published,
             $or: [
               { author: { $in: usersSubscriptions } },
               { tags: { $in: tagsSubscriptions } },
@@ -206,7 +245,8 @@ export class ArticlesController {
         .findById(req.params.id)
         .populate(POPULATE);
 
-      if (!article) {
+      // Неопубликованную статью для посторонних будто бы нет
+      if (!article || !canSeeArticle(res, article)) {
         return next(new NotFoundError());
       }
 
@@ -226,7 +266,8 @@ export class ArticlesController {
         .findOne({ slug: req.params.slug })
         .populate(POPULATE);
 
-      if (!article) {
+      // Неопубликованную статью для посторонних будто бы нет
+      if (!article || !canSeeArticle(res, article)) {
         return next(new NotFoundError());
       }
 
@@ -256,9 +297,37 @@ export class ArticlesController {
       // Меняем только присланные поля и сохраняем через save():
       // так сработают проверки схемы и пересчитается поле link
       article.set(body);
+      // Изменённую статью администратор должен проверить заново
+      article.state = PublishState.Pending;
       await article.save();
 
       await article.populate(POPULATE);
+      return res.send(article);
+    } catch (error) {
+      return this.handleError(error, next);
+    }
+  };
+
+  /**
+    * Модерация (только администраторы): одобрить, отклонить
+    * или снять с публикации — тогда статья снова ждёт модерации
+  */
+  setState = async (
+    req: Request<{ id: string; }, IArticle, SetStateBody>,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const article = await this.articleModel.findByIdAndUpdate(
+        req.params.id,
+        { state: req.body.state },
+        { new: true },
+      ).populate(POPULATE);
+
+      if (!article) {
+        return next(new NotFoundError());
+      }
+
       return res.send(article);
     } catch (error) {
       return this.handleError(error, next);

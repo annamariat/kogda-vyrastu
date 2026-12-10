@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useDispatch, useSelector } from '../services/hooks';
 import { deleteCommentThunk } from '../thunks';
 import Comment from './comment';
+import { Role } from '../services/api/users';
 
 const List = styled.ul`
   width: 100%;
@@ -45,7 +46,9 @@ const CommentList: FC<CommentListProps> = ({ articleId }) => {
             nickname={comment.author.nickname ?? comment.author.username}
             image={comment.author.image}
             body={comment.body}
-            isAuthor={comment.author.username === currentUser.username}
+            // Удалить комментарий может его автор или администратор (модерация)
+            isAuthor={comment.author.username === currentUser.username
+              || currentUser.roles.includes(Role.Admin)}
             onDeleteClick={onDeleteClick}
             commentId={comment.id} />
         </Item>

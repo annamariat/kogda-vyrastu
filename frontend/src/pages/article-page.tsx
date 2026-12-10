@@ -105,7 +105,12 @@ const ArticlePage: FC = () => {
   const { slug } = useParams();
   const { isArticleNotFound, isArticleRemoved } = useSelector((state) => state.api);
   const { articles } = useSelector((state) => state.all);
-  const article = useSelector((state) => state.all.articles?.find((a) => a.slug === slug));
+  // Берём статью, загруженную для этой страницы. Общий список подходит не всегда:
+  // в нём нет статей на модерации и только что одобренных
+  const article = useSelector((state) => (state.view.article?.slug === slug
+    ? state.view.article
+    : state.all.articles?.find((a) => a.slug === slug)));
+  const articleId = article?.id;
 
   useEffect(() => {
     batch(() => {
@@ -115,12 +120,12 @@ const ArticlePage: FC = () => {
   }, [dispatch, slug]);
 
   useEffect(() => {
-    if (!article) {
+    if (!articleId) {
       return;
     }
 
-    dispatch(getCommentsThunk(article.id));
-  }, [article, dispatch]);
+    dispatch(getCommentsThunk(articleId));
+  }, [articleId, dispatch]);
 
   useEffect(() => {
     if (articles && articles?.length > 0) {

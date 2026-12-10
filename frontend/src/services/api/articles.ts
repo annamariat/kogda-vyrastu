@@ -2,6 +2,9 @@ import createInstance from './createInstance';
 import { Tag } from './tags';
 import { User } from './users';
 
+// Состояние статьи: ждёт модерации, опубликована или отклонена
+export type ArticleState = 'draft' | 'pending' | 'published' | 'declined';
+
 export interface Article {
   id: number;
 
@@ -28,6 +31,8 @@ export interface Article {
   favoredBy: string[];
 
   tags: Tag[];
+
+  state?: ArticleState;
 }
 
 const articlesAPI = createInstance('/articles');
@@ -44,6 +49,9 @@ export interface ArticlesQueryFilter {
   tags?: string;
 
   isFavourite?: boolean;
+
+  // Только для администраторов: статьи в этом состоянии
+  state?: ArticleState;
 }
 
 export const getAll = (params?: ArticlesQueryFilter) => articlesAPI.get<Article[]>('', { params }).then(({ data }) => data);
@@ -71,3 +79,11 @@ export const post = (createArticleDto: CreateArticleDto) => articlesAPI.post<Art
 export const patch = (articleId: number, updateArticleDto: Partial<CreateArticleDto>) => articlesAPI.patch<Article>(`/${articleId}`, updateArticleDto).then(({ data }) => data);
 
 export const remove = (articleId: number) => articlesAPI.delete(`/${articleId}`);
+
+/**
+  * Модерация (только администраторы): одобрить, отклонить
+  * или снять с публикации (вернуть на модерацию)
+*/
+export const setArticleState = (articleId: number, state: ArticleState) => articlesAPI
+  .patch<Article>(`/${articleId}/state`, { state })
+  .then(({ data }) => data);

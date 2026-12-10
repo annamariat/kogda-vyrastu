@@ -11,6 +11,9 @@ import { DeletePostButton, EditPostButton } from '../ui-lib';
 import BarTags from './bar-tags';
 import Likes from './likes';
 import MarkdownText from './markdown-text';
+import ArticleStateBadge from './article-state-badge';
+import ModerationBar from './moderation-bar';
+import { Role } from '../services/api/users';
 
 type TArticleProps = {
   slug: string;
@@ -109,6 +112,7 @@ const Article: FC<TArticleProps> = ({ slug }) => {
   const { article } = useSelector((state) => state.view);
   const currentUser = useSelector((state) => state.profile);
   const isAuthor = article?.author.username === currentUser.username;
+  const isAdmin = currentUser.roles.includes(Role.Admin);
   const favorite = isLiked(article?.favoredBy, currentUser.id);
 
   const onClickDelete = () => {
@@ -145,6 +149,8 @@ const Article: FC<TArticleProps> = ({ slug }) => {
       {isAuthor && (
         <ArticleActions onClickDelete={onClickDelete} onClickEdit={onClickEdit} />
       )}
+      {isAdmin && <ModerationBar article={article} />}
+      {!isAdmin && <ArticleStateBadge state={article.state} />}
       <ArticleTitle>{article.title}</ArticleTitle>
       <ArticleAuthorContainer>
         <ArticleAuthor>{article.author.nickname ?? article.author.username}</ArticleAuthor>
