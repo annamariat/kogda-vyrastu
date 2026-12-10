@@ -14,6 +14,7 @@ import Profile from '../pages/profile';
 import Register from '../pages/register';
 import Settings from '../pages/settings';
 import Subscriptions from '../pages/subscriptions';
+import Admin from '../pages/admin';
 import { closeConfirm, setLanguage } from '../store';
 import basicThemes, { defaultTheme } from '../themes/index';
 import {
@@ -76,6 +77,7 @@ const App = () => {
           <Route path='/profile/:username' element={<Profile />} />
           <Route path='/settings' element={<Settings />} />
           <Route path='/subscriptions' element={<Subscriptions />} />
+          <Route path='/admin' element={<Admin />} />
           <Route path='/article/:slug' element={<ArticlePage />} />
           <Route path='*' element={<NotFound />} />
         </Routes>

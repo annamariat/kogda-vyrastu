@@ -7,6 +7,7 @@ import { HttpError } from '../errors/Base';
 import { NotFoundError } from '../errors/NotFound';
 import { ServerError } from '../errors/ServerError';
 import { InviteModel } from '../invites/invites.model';
+import { Role } from '../types/role';
 import { SubscriptionType } from '../types/subscription-type';
 import { IUser, UserModel } from './users.model';
 import type { CreateUserBody, UpdateUserBody } from './users.validation';
@@ -70,13 +71,41 @@ export class UsersController {
     }
   };
 
+  // Список всех пользователей (только для администраторов — см. роутер)
   findAll = async (
     req: Request<object, Omit<IUser, 'password' | 'salt'>[]>,
     res: Response,
   ) => {
-    const users = await this.userModel.find();
+    const users = await this.userModel.find().sort({ username: 1 });
 
     return res.send(users);
+  };
+
+  /**
+    * Назначить или снять роль администратора.
+    * Себе роль менять нельзя — иначе можно случайно остаться без админов.
+  */
+  setAdmin = async (
+    req: Request<{ id: string; }, Omit<IUser, 'password' | 'salt'>, { isAdmin: boolean }>,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const { id } = req.params;
+      if (String(res.locals.user._id) === id) {
+        return next(new BadRequestError('Свою роль поменять нельзя'));
+      }
+
+      const roles = req.body.isAdmin ? [Role.User, Role.Admin] : [Role.User];
+      const user = await this.userModel.findByIdAndUpdate(id, { roles }, { new: true });
+      if (!user) {
+        return next(new NotFoundError());
+      }
+
+      return res.send(user);
+    } catch (error) {
+      return next(error);
+    }
   };
 
   findCurrentUser = async (

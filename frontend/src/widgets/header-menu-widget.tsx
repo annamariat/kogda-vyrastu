@@ -3,9 +3,11 @@ import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { batch } from 'react-redux';
 import { remove as logout } from '../services/auth';
+import { Role } from '../services/api/users';
 
 import {
   OpenMenuButton, MenuSettingsButton, MenuSubscriptionsButton, MenuNewPostButton, MenuLogoutButton,
+  MenuAdminButton,
 } from '../ui-lib';
 import { useDispatch, useSelector } from '../services/hooks';
 import {
@@ -33,10 +35,14 @@ const HeaderMenuWrapper = styled.nav`
 const HeaderMenuWidget : FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { nickname, username, image } = useSelector((store) => store.profile);
+  const {
+    nickname, username, image, roles,
+  } = useSelector((store) => store.profile);
+  const isAdmin = roles.includes(Role.Admin);
   const { isLoggedIn } = useSelector((state) => state.system);
   const onProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate(`/profile/${username || ''}`);
   const onSubscriptionsClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/subscriptions');
+  const onAdminClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/admin');
   const onUpdateProfileClick : MouseEventHandler<HTMLButtonElement> = () => navigate('/settings');
   const onNewPostClick : MouseEventHandler<HTMLButtonElement> = () => {
     dispatch(clearViewArticle());
@@ -62,6 +68,7 @@ const HeaderMenuWidget : FC = () => {
       <OpenMenuButton onClick={onProfileClick} name={(nickname ?? username) || ''} image={image || ''} />
       <MenuNewPostButton onClick={onNewPostClick} />
       <MenuSubscriptionsButton onClick={onSubscriptionsClick} />
+      {isAdmin && <MenuAdminButton onClick={onAdminClick} />}
       <MenuSettingsButton onClick={onUpdateProfileClick} />
       <MenuLogoutButton onClick={onLogoutClick} />
     </HeaderMenuWrapper>

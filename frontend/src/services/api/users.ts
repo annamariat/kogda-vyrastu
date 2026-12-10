@@ -59,3 +59,20 @@ export const patch = (id: string, updateUserDto: UpdateUserDto) => usersAPI.patc
 export const getCurrentUser = () => usersAPI.get<User>('/me').then(({ data }) => data);
 
 export const getByUsername = (username: string) => usersAPI.get<User>(`/username/${username}`).then(({ data }) => data);
+
+// Пользователь в списке панели администратора (сервер присылает _id)
+export type AdminUserRow = User & { _id: string };
+
+/**
+  * Все пользователи — доступно только администраторам
+*/
+export const getAllUsers = () => usersAPI
+  .get<AdminUserRow[]>('')
+  .then(({ data }) => data);
+
+/**
+  * Назначить (isAdmin: true) или снять (false) роль администратора
+*/
+export const setAdmin = (id: string, isAdmin: boolean) => usersAPI
+  .patch<AdminUserRow>(`/${id}/admin`, { isAdmin })
+  .then(({ data }) => data);

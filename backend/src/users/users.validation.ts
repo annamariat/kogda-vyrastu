@@ -41,6 +41,18 @@ export const validateUpdateUserRequest = celebrate({
   },
 });
 
+/**
+  * Администратор назначает или снимает роль администратора
+*/
+export const validateSetAdminRequest = celebrate({
+  [Segments.PARAMS]: {
+    id: Joi.string().hex().length(24).required(),
+  },
+  [Segments.BODY]: {
+    isAdmin: Joi.boolean().required(),
+  },
+});
+
 export const validateFindByUsernameRequest = celebrate({
   [Segments.PARAMS]: {
     username: Joi.string().alphanum().min(3).max(16).required(),

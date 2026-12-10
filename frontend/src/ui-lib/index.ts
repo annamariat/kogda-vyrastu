@@ -36,6 +36,7 @@ import {
   MenuNewPostButton,
   MenuSettingsButton,
   MenuSubscriptionsButton,
+  MenuAdminButton,
   MenuLogoutButton,
 } from './buttons';
 
@@ -127,6 +128,7 @@ export {
   MenuNewPostButton,
   MenuSettingsButton,
   MenuSubscriptionsButton,
+  MenuAdminButton,
   MenuLogoutButton,
   FieldTextComment,
 };

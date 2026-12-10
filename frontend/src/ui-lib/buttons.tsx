@@ -317,6 +317,23 @@ export const MenuSubscriptionsButton : FC<TButtonProps> = ({ onClick, disabled =
   );
 };
 
+export const MenuAdminButton : FC<TButtonProps> = ({ onClick, disabled = false }) => {
+  const theme = useTheme();
+  return (
+    <MenuButton
+      colorScheme='menu'
+      disabled={disabled}
+      onClick={onClick}>
+      <AsterixIcon
+        color={theme.button.menu.font}
+        distance={iconDistance} />
+      <RegularText size='large' weight={500}>
+        <FormattedMessage id='adminPanel' />
+      </RegularText>
+    </MenuButton>
+  );
+};
+
 export const MenuNewPostButton : FC<TButtonProps> = ({ onClick, disabled = false }) => {
   const theme = useTheme();
   return (

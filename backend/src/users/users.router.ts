@@ -1,11 +1,13 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middlewares/auth';
+import { authMiddleware, roleGuardMiddleware } from '../middlewares/auth';
+import { Role } from '../types/role';
 import { SubscriptionType } from '../types/subscription-type';
 import { UsersController } from './users.controller';
 import { UserModel } from './users.model';
 import {
   validateCreateUserRequest,
   validateFindByUsernameRequest,
+  validateSetAdminRequest,
   validateUpdateUserRequest,
 } from './users.validation';
 
@@ -16,7 +18,20 @@ const controller = new UsersController(UserModel);
 const usersRouter = Router();
 
 usersRouter.post(USERS_PATH, validateCreateUserRequest, controller.create);
-usersRouter.get(USERS_PATH, controller.findAll);
+// Список пользователей с email — только для администраторов
+usersRouter.get(
+  USERS_PATH,
+  authMiddleware,
+  roleGuardMiddleware(Role.Admin),
+  controller.findAll,
+);
+usersRouter.patch(
+  USERS_PATH + '/:id/admin',
+  authMiddleware,
+  roleGuardMiddleware(Role.Admin),
+  validateSetAdminRequest,
+  controller.setAdmin,
+);
 
 usersRouter.get(USERS_PATH + '/me', authMiddleware, controller.findCurrentUser);
 usersRouter.get(USERS_PATH + '/:id', authMiddleware, controller.findOne);

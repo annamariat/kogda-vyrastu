@@ -36,7 +36,8 @@ const userSchema = new Schema<IUser>({
   roles: {
     type: [String],
     enum: Object.values(Role),
-    default: [Role.User, Role.Admin],
+    // Новый пользователь — обычный. Администратора назначает другой администратор
+    default: [Role.User],
   },
 
   username: {
