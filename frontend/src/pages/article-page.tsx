@@ -159,7 +159,8 @@ const ArticlePage: FC = () => {
             <FormattedMessage id='comments' />
           </CommentTitle>
         ) : null}
-        {!!article && (
+        {/* Комментировать можно только опубликованную статью */}
+        {!!article && (article.state ?? 'published') === 'published' && (
         <CommentInputWrapper>
           <CommentInput articleId={article.id} />
         </CommentInputWrapper>

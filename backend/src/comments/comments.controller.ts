@@ -2,6 +2,8 @@ import { NextFunction, Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { ArticleModel } from '../articles/articles.model';
 import { BadRequestError } from '../errors/BadRequest';
+import { HttpError } from '../errors/Base';
+import { PublishState } from '../types/publish-state';
 import { NotFoundError } from '../errors/NotFound';
 import { ServerError } from '../errors/ServerError';
 import type { CommentModel, IComment } from './comments.model';
@@ -26,6 +28,11 @@ export class CommentsController {
 
       if (!article) {
         return next(new BadRequestError('Article doesnt exist'));
+      }
+
+      // Пока статья на модерации или отклонена, обсуждать её нельзя
+      if (article.state !== PublishState.Published) {
+        return next(new HttpError('Комментировать можно только опубликованные статьи', 403));
       }
 
       const comment = new this.commentModel({

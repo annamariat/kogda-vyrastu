@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import SettingsForm from '../widgets/forms/settings-form';
 import InviteWidget from '../widgets/invite-widget';
-import { useSelector } from '../services/hooks';
+import { get as getTokens } from '../services/auth';
 
 const Page = styled.section`
   width: 100%;
@@ -14,16 +14,13 @@ const Page = styled.section`
 
 const Settings = () => {
   const navigate = useNavigate();
-  const isLogged = useSelector(
-    (state) => state.system.isLoggedIn
-        && !!state.profile.id,
-  );
-
   React.useEffect(() => {
-    if (!isLogged) {
+    // Проверяем токен, а не данные пользователя: после обновления страницы
+    // они приходят с сервера не сразу, и раньше нас зря уводило на вход
+    if (!getTokens().accessToken) {
       navigate('/login');
     }
-  }, [isLogged, navigate]);
+  }, [navigate]);
 
   return (
     <Page>

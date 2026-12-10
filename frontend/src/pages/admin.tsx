@@ -22,6 +22,9 @@ const Page = styled.main`
 const Column = styled.div`
   display: flex;
   flex-direction: column;
+  /* Отступы входят в ширину, иначе на планшете страница шире экрана */
+  box-sizing: border-box;
+  min-width: 0;
   gap: 24px;
   width: 100%;
   max-width: 960px;
@@ -34,8 +37,10 @@ const Column = styled.div`
   }
 `;
 
+// Если таблица не помещается, она прокручивается сама, а не вся страница
 const TableWrapper = styled.div`
   overflow-x: auto;
+  max-width: 100%;
 `;
 
 const Table = styled.table`

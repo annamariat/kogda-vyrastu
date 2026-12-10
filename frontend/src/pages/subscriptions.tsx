@@ -22,6 +22,9 @@ const Page = styled.main`
 const Column = styled.div`
   display: flex;
   flex-direction: column;
+  /* Отступы входят в ширину, иначе на планшете страница шире экрана */
+  box-sizing: border-box;
+  min-width: 0;
   gap: 32px;
   width: 100%;
   max-width: 720px;
