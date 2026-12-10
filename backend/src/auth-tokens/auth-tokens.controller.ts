@@ -32,6 +32,12 @@ export class AuthTokensController {
         .findOne({ email })
         .select('+password +salt');
 
+      // Нет такого пользователя — отвечаем так же, как на неверный пароль,
+      // чтобы по ответу нельзя было узнать, зарегистрирован ли email
+      if (!user) {
+        return next(new ForbiddenError());
+      }
+
       const hashedPassword = await UserModel.hashPassword(password, user?.salt);
 
       if (user?.password !== hashedPassword) {
