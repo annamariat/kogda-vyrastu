@@ -3,6 +3,7 @@ import {
   FC,
   FormEventHandler,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { FormattedMessage } from 'react-intl';
@@ -11,6 +12,7 @@ import styled from 'styled-components';
 import { useDispatch, useSelector } from '../../services/hooks';
 import MarkdownText from '../markdown-text';
 import ImageUploadButton from '../image-upload-button';
+import MarkdownToolbar from '../markdown-toolbar';
 
 import {
   articleDeleteClear,
@@ -96,6 +98,8 @@ const EditorForm: FC = () => {
   const [isRemoving, setRemoveState] = useState(false);
   // Предпросмотр: показать, как будет выглядеть текст с разметкой Markdown
   const [isPreview, setPreview] = useState(false);
+  // Обёртка поля текста: через неё кнопки разметки находят выделение
+  const bodyFieldRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (initialArticle?.tags) {
@@ -218,16 +222,23 @@ const EditorForm: FC = () => {
             value={image === '' ? '' : image || initialArticle?.image || ''}
             onChange={onChangeImage} />
           <ImageUploadButton onUploaded={(url) => dispatch(setImage(url))} />
+          <MarkdownToolbar
+            fieldRef={bodyFieldRef}
+            value={bodyValue}
+            onChange={(value) => dispatch(setBody(value))}
+            disabled={isPreview} />
           {isPreview && (
             <PreviewBox>
               <MarkdownText text={bodyValue} />
             </PreviewBox>
           )}
           {!isPreview && (
-            <FieldTextArticle
-              value={bodyValue}
-              onChange={onChangeBody}
-              minHeight={300} />
+            <div ref={bodyFieldRef}>
+              <FieldTextArticle
+                value={bodyValue}
+                onChange={onChangeBody}
+                minHeight={300} />
+            </div>
           )}
           <MarkdownBar>
             <FormattedMessage id='markdownHint' />

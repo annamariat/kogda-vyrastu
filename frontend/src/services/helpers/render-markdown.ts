@@ -8,7 +8,7 @@ const marked = markedLib as unknown as TMarked;
 // Теги, которые разрешаем в тексте статьи. Всё остальное выбрасываем
 const ALLOWED_TAGS = new Set([
   'P', 'BR', 'HR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
-  'STRONG', 'B', 'EM', 'I', 'DEL', 'S', 'CODE', 'PRE', 'BLOCKQUOTE',
+  'STRONG', 'B', 'EM', 'I', 'U', 'DEL', 'S', 'CODE', 'PRE', 'BLOCKQUOTE',
   'UL', 'OL', 'LI', 'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD',
 ]);
 
@@ -51,6 +51,38 @@ const cleanNode = (node: Element) => {
   });
 };
 
+// В Markdown нет подчёркивания, поэтому договоримся: ++текст++ — подчёркнутый.
+// Ищем такие места в обычном тексте (но не внутри кода) и оборачиваем в <u>
+const UNDERLINE = /\+\+([^+\n]+?)\+\+/g;
+
+const addUnderline = (root: Element) => {
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  while (walker.nextNode()) {
+    textNodes.push(walker.currentNode as Text);
+  }
+  textNodes.forEach((node) => {
+    const text = node.data;
+    if (!text.includes('++') || node.parentElement?.closest('code, pre')) {
+      return;
+    }
+    const parts = text.split(UNDERLINE);
+    if (parts.length === 1) return;
+    const fragment = root.ownerDocument.createDocumentFragment();
+    // После split нечётные элементы — то, что было между ++ и ++
+    parts.forEach((part, index) => {
+      if (index % 2 === 1) {
+        const u = root.ownerDocument.createElement('u');
+        u.textContent = part;
+        fragment.appendChild(u);
+      } else if (part) {
+        fragment.appendChild(root.ownerDocument.createTextNode(part));
+      }
+    });
+    node.replaceWith(fragment);
+  });
+};
+
 /**
   * Превращает текст в Markdown в безопасный HTML.
   * 1) marked делает из разметки HTML (свой HTML автора экранируется);
@@ -64,6 +96,7 @@ const renderMarkdown = (text: string): string => {
     return '';
   }
   cleanNode(root);
+  addUnderline(root);
   return root.innerHTML;
 };
 

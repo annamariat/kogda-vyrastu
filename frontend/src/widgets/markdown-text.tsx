@@ -16,11 +16,16 @@ const Content = styled.div`
   ul, ol { padding-left: 24px; }
   a { color: ${({ theme }) => theme.button.blue.default}; }
   img { max-width: 100%; height: auto; }
+  /* Цитата: отступ и выделение фоном */
   blockquote {
-    padding-left: 16px;
-    border-left: 4px solid ${({ theme }) => theme.secondaryText};
-    color: ${({ theme }) => theme.secondaryText};
+    margin-left: 0;
+    margin-right: 0;
+    padding: 12px 16px;
+    border-left: 4px solid ${({ theme }) => theme.button.blue.default};
+    border-radius: 0 8px 8px 0;
+    background: rgba(0, 0, 0, 0.04);
   }
+  blockquote > :last-child { margin-bottom: 0; }
   code {
     font-family: monospace;
     font-size: 0.9em;
