@@ -1,0 +1,41 @@
+# Настройки публикации на Render (https://render.com).
+# Render прочитает этот файл и создаст два сервиса: сервер и сайт.
+# Оба на бесплатном тарифе. База данных — отдельно, в MongoDB Atlas.
+services:
+  # Сервер (API)
+  - type: web
+    name: kogda-vyrastu-api
+    runtime: node
+    # Без plan: free Render создал бы платный сервис
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci --legacy-peer-deps && npm run build
+    startCommand: npm start
+    envVars:
+      # Строку подключения к MongoDB Atlas Render спросит при создании
+      - key: MONGO_URL
+        sync: false
+      # Секреты для входа на сайт Render придумает сам
+      - key: JWT_ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_TOKEN_SECRET
+        generateValue: true
+
+  # Сайт (статические файлы React)
+  - type: web
+    name: kogda-vyrastu
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --legacy-peer-deps && npm run build
+    staticPublishPath: build
+    envVars:
+      # Адрес сервера, например https://kogda-vyrastu-api.onrender.com
+      - key: REACT_APP_API_ROOT
+        sync: false
+    routes:
+      # Любой адрес сайта (/article/..., /profile/...) открывает index.html,
+      # а нужную страницу дальше показывает React
+      - type: rewrite
+        source: /*
+        destination: /index.html

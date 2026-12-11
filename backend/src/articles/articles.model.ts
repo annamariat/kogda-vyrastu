@@ -1,6 +1,6 @@
 import { model, Schema, Types } from 'mongoose';
 import slugify from 'slugify';
-import { PublishState } from '../../src/types/publish-state';
+import { PublishState } from '../types/publish-state';
 import type { ITag } from '../tags/tags.model';
 import { IUser } from '../users/users.model';
 

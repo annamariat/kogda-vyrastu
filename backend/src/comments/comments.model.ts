@@ -1,5 +1,5 @@
 import { model, Schema, Types } from 'mongoose';
-import { PublishState } from '../../src/types/publish-state';
+import { PublishState } from '../types/publish-state';
 import { IUser } from '../users/users.model';
 
 export interface IComment {

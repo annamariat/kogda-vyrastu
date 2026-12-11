@@ -4,13 +4,15 @@ import * as keypath from 'keypath';
 config();
 
 function createConfig() {
-  console.log(process.env.MONGO_HOST);
-  
   const configuration = {
     server: {
-      port: process.env.SERVER_PORT || 3000,
+      // На хостинге порт задаёт сам хостинг в переменной PORT
+      port: process.env.SERVER_PORT || process.env.PORT || 3000,
     },
     database: {
+      // Готовая строка подключения, например к облачной MongoDB Atlas.
+      // Если задана, остальные настройки базы не нужны
+      url: process.env.MONGO_URL || '',
       host: process.env.MONGO_HOST || 'localhost',
       port: process.env.MONGO_PORT || '27017',
       user: process.env.MONGO_USER || '',
