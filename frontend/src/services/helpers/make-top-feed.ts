@@ -1,4 +1,4 @@
-import { IComparator, TArticles } from '../types';
+import { IComparator } from '../types';
 import { Article } from '../api/articles';
 
 const makeTopFeed = (

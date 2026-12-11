@@ -110,7 +110,6 @@ const EditorForm: FC = () => {
 
   useEffect(() => {
     if (initialArticle?.tags) {
-      console.log(initialArticle?.tags);
       dispatch(setTags(initialArticle.tags.map((tag) => tag.label).toString()));
     }
   }, [initialArticle, dispatch]);

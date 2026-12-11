@@ -73,7 +73,7 @@ const Slide: FC<TSlide> = ({ data, name, page }) => {
           title={title}
           image={image ?? ''}
           date={new Date(createdAt)}
-          isLiked={favorite!}
+          isLiked={favorite}
           likesCount={favoredCount}
           slug={slug}
           articleId={data.id}

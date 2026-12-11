@@ -5,8 +5,8 @@ import { get, set } from '../auth';
 import { BASE_URL, DEFAULT_CONFIG } from './config';
 
 export const authInterceptor = (
-  config: InternalAxiosRequestConfig<any>,
-): InternalAxiosRequestConfig<any> => {
+  config: InternalAxiosRequestConfig,
+): InternalAxiosRequestConfig => {
   const { accessToken } = get();
 
   if (!accessToken) {
@@ -18,11 +18,21 @@ export const authInterceptor = (
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-  } as InternalAxiosRequestConfig<any>;
+  } as InternalAxiosRequestConfig;
 };
 
 // Общий запрос на продление токенов, пока он выполняется
 let refreshPromise: Promise<Tokens> | null = null;
+
+const refreshOnce = async (refreshToken: string) => {
+  try {
+    const newTokens = await refreshTokens(refreshToken);
+    set(newTokens);
+    return newTokens;
+  } finally {
+    refreshPromise = null;
+  }
+};
 
 export const refreshTokenInterceptor = async (error: AxiosError) => {
   const config = error?.config;
@@ -46,14 +56,7 @@ export const refreshTokenInterceptor = async (error: AxiosError) => {
     // один раз и все ждут этот общий результат. Иначе второй запрос придёт
     // со старым refresh-токеном, который сервер уже заменил, и нас выкинет
     if (!refreshPromise) {
-      refreshPromise = refreshTokens(refreshToken)
-        .then((newTokens) => {
-          set(newTokens);
-          return newTokens;
-        })
-        .finally(() => {
-          refreshPromise = null;
-        });
+      refreshPromise = refreshOnce(refreshToken);
     }
     const tokens = await refreshPromise;
 

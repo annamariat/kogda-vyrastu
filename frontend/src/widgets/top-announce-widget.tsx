@@ -94,7 +94,7 @@ const TopAnnounceWidget: FC<TTopAnnounceWidgetProps> = ({ caption }) => {
                 image={image ?? ''}
                 title={title}
                 date={new Date(createdAt)}
-                isLiked={favorite!}
+                isLiked={favorite}
                 likesCount={favoredCount}
                 slug={slug}
                 articleId={article.id}

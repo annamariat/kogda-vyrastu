@@ -149,7 +149,7 @@ const ArticleFullPreview: FC<TArticleFullPreview> = ({ article, onLikeClick }) =
         nickname={article.author?.nickname ?? article.author?.username}
         image={article.author.image ?? ''}
         date={new Date(article.createdAt)}
-        isLiked={favorite!}
+        isLiked={favorite}
         likesCount={article.favoredCount}
         isAuthor={isAuthor}
         onDeleteClick={() => dispatch(openConfirm(article.id))}

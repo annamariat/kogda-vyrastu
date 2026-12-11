@@ -1,4 +1,4 @@
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import { batch } from 'react-redux';
 import {
   followProfilePostRequested,

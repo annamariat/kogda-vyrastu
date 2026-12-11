@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 import axios from 'axios';
-import { DEFAULT_CONFIG } from './config';
+import { BASE_URL, DEFAULT_CONFIG } from './config';
 
 export interface Tokens {
   access_token: string;
@@ -21,7 +21,7 @@ export interface CreateTokenDto {
  */
 const authTokensAPI = axios.create({
   ...DEFAULT_CONFIG,
-  baseURL: `${DEFAULT_CONFIG.baseURL!}/auth-tokens`,
+  baseURL: `${BASE_URL}/auth-tokens`,
 });
 
 export const post = (createTokenDto: CreateTokenDto) => authTokensAPI.post<Tokens>('', createTokenDto).then(({ data }) => data);

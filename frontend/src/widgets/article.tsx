@@ -96,7 +96,7 @@ const ArticleImage = styled.img`
 export const isLiked = (
   likes: string[] | undefined,
   currentUserId: string,
-) => likes && likes.some((userId) => userId === currentUserId);
+) => !!likes?.some((userId) => userId === currentUserId);
 
 const ArticleActions: FC<TArticleActionsProps> = ({ onClickEdit, onClickDelete }) => (
   <ArticleActionsContainer>
@@ -166,7 +166,7 @@ const Article: FC<TArticleProps> = ({ slug }) => {
           <Likes
             likesCounterValue={article.favoredCount}
             handleClick={onClickLike}
-            favorite={favorite!} />
+            favorite={favorite} />
         </ArticleLikeWrapper>
       </ArticleAuthorContainer>
       {article.image && (

@@ -11,8 +11,8 @@ const setNewPostsThunk: AppThunk = (qty = 5) => async (dispatch) => {
     const articles = await getAll({ limit: qty as number, sort: 'recent' });
 
     dispatch(setTopFeed(articles));
-  } catch (error) {
-    console.log(error);
+  } catch {
+    // Не получилось загрузить — блок просто останется прежним
   }
 };
 
