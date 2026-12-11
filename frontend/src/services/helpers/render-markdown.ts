@@ -1,9 +1,21 @@
-import markedLib from 'marked';
+import { Marked } from 'marked';
 
-// Явно указываем, что marked получает строку и возвращает строку
-type TMarkedOptions = { gfm?: boolean, breaks?: boolean, sanitize?: boolean };
-type TMarked = (src: string, options?: TMarkedOptions) => string;
-const marked = markedLib as unknown as TMarked;
+const escapeHtml = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+// Свой экземпляр marked с нашими настройками
+const markdown = new Marked({
+  gfm: true,
+  breaks: true,
+  async: false,
+  renderer: {
+    // HTML, написанный автором, показываем как текст, а не выполняем
+    html: ({ text }) => escapeHtml(text),
+  },
+});
 
 // Теги, которые разрешаем в тексте статьи. Всё остальное выбрасываем
 const ALLOWED_TAGS = new Set([
@@ -86,10 +98,11 @@ const addUnderline = (root: Element) => {
 /**
   * Превращает текст в Markdown в безопасный HTML.
   * 1) marked делает из разметки HTML (свой HTML автора экранируется);
+  *    в новых версиях marked это делает наш renderer.html выше;
   * 2) браузер разбирает результат, и мы оставляем только разрешённое.
 */
 const renderMarkdown = (text: string): string => {
-  const html = marked(text || '', { gfm: true, breaks: true, sanitize: true });
+  const html = markdown.parse(text || '') as string;
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
   const root = doc.body.firstElementChild;
   if (!root) {

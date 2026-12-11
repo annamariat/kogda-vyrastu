@@ -16,13 +16,23 @@ describe('renderMarkdown: разметка', () => {
   });
 
   test('списки, цитата и код', () => {
-    // Списки разделены абзацем: старая версия marked склеивает нумерованный
-    // и маркированный список, если между ними только пустая строка
-    const root = render('1. раз\n2. два\n\nАбзац\n\n- пункт\n\n> цитата\n\n```\nconst x = 1;\n```');
+    const root = render('1. раз\n2. два\n\n- пункт\n\n> цитата\n\n```\nconst x = 1;\n```');
     expect(root.querySelectorAll('ol li')).toHaveLength(2);
     expect(root.querySelectorAll('ul li')).toHaveLength(1);
     expect(root.querySelector('blockquote')?.textContent).toContain('цитата');
     expect(root.querySelector('pre code')?.textContent).toContain('const x = 1;');
+  });
+
+  test('два списка подряд не склеиваются в один', () => {
+    // Старая версия marked 0.3 превращала их в один нумерованный список
+    const root = render('1. раз\n2. два\n\n- пункт');
+    expect(root.querySelectorAll('ol')).toHaveLength(1);
+    expect(root.querySelectorAll('ul')).toHaveLength(1);
+  });
+
+  test('перенос строки внутри абзаца сохраняется', () => {
+    const root = render('первая строка\nвторая строка');
+    expect(root.querySelector('br')).not.toBeNull();
   });
 
   test('внутри кода ++ не превращается в подчёркивание', () => {
