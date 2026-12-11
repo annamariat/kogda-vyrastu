@@ -2,6 +2,8 @@
 
 [![Автотесты](https://github.com/annamariat/kogda-vyrastu/actions/workflows/tests.yml/badge.svg)](https://github.com/annamariat/kogda-vyrastu/actions/workflows/tests.yml)
 
+**Сайт: https://kogda-vyrastu.onrender.com** (бесплатный хостинг: если на сайт давно не заходили, первая загрузка займёт около минуты)
+
 Блог для начинающих IT-специалистов: можно писать статьи с разметкой Markdown, ставить лайки, комментировать и подписываться на авторов и теги. Регистрация только по приглашениям, а новые статьи перед публикацией проверяет администратор.
 
 Учебный проект курса «Веб-разработчик плюс» в [Яндекс Практикуме](https://practicum.yandex.ru/). Основа — [шаблон Практикума](https://github.com/yandex-praktikum/kogda-ja-vyrastu-starter) (фронтенд сделала команда Red.Types Lakers). Поверх шаблона доделана работа со статьями на сервере и добавлены все возможности из списка ниже.
