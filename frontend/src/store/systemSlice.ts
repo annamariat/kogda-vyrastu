@@ -9,6 +9,8 @@ type TSystemState = {
   currentLang: string,
   isMenuOpen: boolean,
   isDeleteConfirmOpen: boolean,
+  // Какую статью удаляем из ленты; если пусто — открытую статью
+  deleteTargetId: number | null,
 };
 
 const initialState: TSystemState = {
@@ -18,6 +20,7 @@ const initialState: TSystemState = {
   currentLang: defaultLang,
   isMenuOpen: false,
   isDeleteConfirmOpen: false,
+  deleteTargetId: null,
 };
 
 const systemSlice = createSlice({
@@ -38,11 +41,11 @@ const systemSlice = createSlice({
     closeMenu: (state) => ({
       ...state, isMenuOpen: false,
     }),
-    openConfirm: (state) => ({
-      ...state, isDeleteConfirmOpen: true,
+    openConfirm: (state, action: PayloadAction<number | undefined>) => ({
+      ...state, isDeleteConfirmOpen: true, deleteTargetId: action.payload ?? null,
     }),
     closeConfirm: (state) => ({
-      ...state, isDeleteConfirmOpen: false,
+      ...state, isDeleteConfirmOpen: false, deleteTargetId: null,
     }),
   },
 });

@@ -97,6 +97,7 @@ const TopAnnounceWidget: FC<TTopAnnounceWidgetProps> = ({ caption }) => {
                 isLiked={favorite!}
                 likesCount={favoredCount}
                 slug={slug}
+                articleId={article.id}
                 onLikeClick={onClickLike} />
             </ItemWrapper>
           );

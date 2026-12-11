@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { Article as IArticle } from '../services/api/articles';
 import { getPropOnCondition } from '../services/helpers';
-import { useSelector } from '../services/hooks';
+import { useDispatch, useSelector } from '../services/hooks';
+import { openConfirm } from '../store';
 import { Divider } from '../ui-lib';
 import { isLiked } from './article';
 import AuthorHeadingWidget from './author-heading-widget';
@@ -137,8 +138,10 @@ type TArticleFullPreview = {
 };
 
 const ArticleFullPreview: FC<TArticleFullPreview> = ({ article, onLikeClick }) => {
+  const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.profile);
   const favorite = isLiked(article?.favoredBy, currentUser.id);
+  const isAuthor = !!currentUser.username && article.author?.username === currentUser.username;
   return (
     <ArticleCardContainer>
       <AuthorHeadingWidget
@@ -148,6 +151,8 @@ const ArticleFullPreview: FC<TArticleFullPreview> = ({ article, onLikeClick }) =
         date={new Date(article.createdAt)}
         isLiked={favorite!}
         likesCount={article.favoredCount}
+        isAuthor={isAuthor}
+        onDeleteClick={() => dispatch(openConfirm(article.id))}
         onLikeClick={onLikeClick} />
       <ArticleStateBadge state={article.state} />
       <ContentContainer image={article.image}>

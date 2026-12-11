@@ -34,9 +34,10 @@ const App = () => {
   const dispatch = useDispatch();
   const { currentTheme, currentLang } = useSelector((state) => state.system);
   const { themes, langNames, vocabularies } = useSelector((state) => state.all);
-  const { isDeleteConfirmOpen } = useSelector((state) => state.system);
+  const { isDeleteConfirmOpen, deleteTargetId } = useSelector((state) => state.system);
   const { id: userId, username, nickname } = useSelector((state) => state.profile);
-  const id = useSelector((state) => state.view.article?.id);
+  const articleId = useSelector((state) => state.view.article?.id);
+  const id = deleteTargetId ?? articleId;
   const onConfirmDelete : IGenericVoidHandler = () => {
     batch(() => {
       if (id) {

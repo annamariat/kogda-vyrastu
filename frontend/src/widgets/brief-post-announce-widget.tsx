@@ -3,7 +3,8 @@ import styled from 'styled-components';
 
 import { Link } from 'react-router-dom';
 import { primaryBlack } from '../constants/colors';
-import { useSelector } from '../services/hooks';
+import { useDispatch, useSelector } from '../services/hooks';
+import { openConfirm } from '../store';
 import { TBriefPostAnnounceProps } from '../types/widgets.types';
 import { HeaderFiveText } from '../ui-lib';
 import AuthorHeadingWidget from './author-heading-widget';
@@ -33,8 +34,10 @@ const BriefPostAnnounceWidget: React.FC<TBriefPostAnnounceProps> = ({
   isLiked,
   likesCount,
   slug,
+  articleId,
   onLikeClick,
 }) => {
+  const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.profile);
   const link = slug ? `/article/${slug}` : '/';
   return (
@@ -44,7 +47,8 @@ const BriefPostAnnounceWidget: React.FC<TBriefPostAnnounceProps> = ({
         nickname={nickname}
         date={date}
         image={image}
-        isAuthor={username === currentUser.username}
+        isAuthor={!!currentUser.username && username === currentUser.username}
+        onDeleteClick={() => dispatch(openConfirm(articleId))}
         isLiked={isLiked}
         likesCount={likesCount}
         onLikeClick={onLikeClick} />

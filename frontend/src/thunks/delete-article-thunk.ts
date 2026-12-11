@@ -11,6 +11,8 @@ import {
 import { remove as deleteArticle } from '../services/api/articles';
 import { TAPIError } from '../services/api.types';
 import { makeErrorObject } from '../services/helpers';
+import setTopLikedThunk from './set-top-liked-thunk';
+import setNewPostsThunk from './set-new-posts-thunk';
 
 const deleteArticleThunk: AppThunk = (articleId: number) => async (dispatch, getState) => {
   dispatch(articleDeleteRequested());
@@ -23,6 +25,9 @@ const deleteArticleThunk: AppThunk = (articleId: number) => async (dispatch, get
         dispatch(clearViewArticle());
         dispatch(articleDeleteSucceeded());
       });
+      // Убираем статью и из блоков «Популярные» и «Свежие материалы»
+      dispatch(setTopLikedThunk());
+      dispatch(setNewPostsThunk());
     } else {
       dispatch(articleDeleteFailed(
         { errors: { 'Unexpected error': `Server replied with code ${status}` }, statusCode: status },

@@ -76,6 +76,7 @@ const Slide: FC<TSlide> = ({ data, name, page }) => {
           isLiked={favorite!}
           likesCount={favoredCount}
           slug={slug}
+          articleId={data.id}
           onLikeClick={nope} />
       </SlideContainer>
     );

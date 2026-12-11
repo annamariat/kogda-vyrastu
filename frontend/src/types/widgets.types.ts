@@ -30,6 +30,7 @@ export type TBriefPostAnnounceProps = {
   isLiked: boolean;
   likesCount: number;
   slug: string
+  articleId: number;
   onLikeClick: React.MouseEventHandler<SVGSVGElement>;
 };
 
