@@ -2,14 +2,14 @@ import { FC, RefObject } from 'react';
 import { useIntl } from 'react-intl';
 import styled from 'styled-components';
 
-const Bar = styled.div`
+export const Bar = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-bottom: -12px;
 `;
 
-const ToolButton = styled.button`
+export const ToolButton = styled.button`
   min-width: 36px;
   height: 32px;
   padding: 0 8px;

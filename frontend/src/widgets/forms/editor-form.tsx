@@ -2,6 +2,8 @@ import {
   ChangeEventHandler,
   FC,
   FormEventHandler,
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -49,6 +51,9 @@ import {
   PublishPostButton,
   SavePostButton,
 } from '../../ui-lib';
+
+// Визуальный редактор грузим отдельно и только когда его включили
+const VisualEditor = lazy(() => import('../visual-editor'));
 
 const MarkdownBar = styled.div`
   display: flex;
@@ -98,6 +103,8 @@ const EditorForm: FC = () => {
   const [isRemoving, setRemoveState] = useState(false);
   // Предпросмотр: показать, как будет выглядеть текст с разметкой Markdown
   const [isPreview, setPreview] = useState(false);
+  // Визуальный редактор: текст сразу выглядит оформленным
+  const [isVisual, setVisual] = useState(false);
   // Обёртка поля текста: через неё кнопки разметки находят выделение
   const bodyFieldRef = useRef<HTMLDivElement>(null);
 
@@ -201,6 +208,11 @@ const EditorForm: FC = () => {
 
   const bodyValue = body === '' ? '' : body || initialArticle?.body || '';
   const previewToggleId = isPreview ? 'markdownEdit' : 'markdownPreview';
+  const modeToggleId = isVisual ? 'markdownMode' : 'visualMode';
+  const toggleVisual = () => {
+    setPreview(false);
+    setVisual(!isVisual);
+  };
 
   return (
     <FormContainer>
@@ -222,17 +234,31 @@ const EditorForm: FC = () => {
             value={image === '' ? '' : image || initialArticle?.image || ''}
             onChange={onChangeImage} />
           <ImageUploadButton onUploaded={(url) => dispatch(setImage(url))} />
-          <MarkdownToolbar
-            fieldRef={bodyFieldRef}
-            value={bodyValue}
-            onChange={(value) => dispatch(setBody(value))}
-            disabled={isPreview} />
-          {isPreview && (
+          <MarkdownBar>
+            <PreviewToggle type='button' onClick={toggleVisual}>
+              <FormattedMessage id={modeToggleId} />
+            </PreviewToggle>
+          </MarkdownBar>
+          {isVisual && (
+            <Suspense fallback={<FormattedMessage id='visualLoading' />}>
+              <VisualEditor
+                value={bodyValue}
+                onChange={(value) => dispatch(setBody(value))} />
+            </Suspense>
+          )}
+          {!isVisual && (
+            <MarkdownToolbar
+              fieldRef={bodyFieldRef}
+              value={bodyValue}
+              onChange={(value) => dispatch(setBody(value))}
+              disabled={isPreview} />
+          )}
+          {!isVisual && isPreview && (
             <PreviewBox>
               <MarkdownText text={bodyValue} />
             </PreviewBox>
           )}
-          {!isPreview && (
+          {!isVisual && !isPreview && (
             <div ref={bodyFieldRef}>
               <FieldTextArticle
                 value={bodyValue}
@@ -240,12 +266,19 @@ const EditorForm: FC = () => {
                 minHeight={300} />
             </div>
           )}
-          <MarkdownBar>
-            <FormattedMessage id='markdownHint' />
-            <PreviewToggle type='button' onClick={() => setPreview(!isPreview)}>
-              <FormattedMessage id={previewToggleId} />
-            </PreviewToggle>
-          </MarkdownBar>
+          {isVisual && (
+            <MarkdownBar>
+              <FormattedMessage id='visualHint' />
+            </MarkdownBar>
+          )}
+          {!isVisual && (
+            <MarkdownBar>
+              <FormattedMessage id='markdownHint' />
+              <PreviewToggle type='button' onClick={() => setPreview(!isPreview)}>
+                <FormattedMessage id={previewToggleId} />
+              </PreviewToggle>
+            </MarkdownBar>
+          )}
           <FieldTags
             value={tags === '' ? '' : tags || ''}
             onChange={onChangeTags} />
