@@ -31,6 +31,19 @@ const Code = styled.code`
   background: rgba(0, 0, 0, 0.06);
 `;
 
+// Ссылка видна целиком: если кнопка копирования не сработает,
+// её можно выделить и скопировать вручную
+const LinkField = styled.input`
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid ${({ theme }) => theme.dividerColor};
+  border-radius: 8px;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: none;
+`;
+
 const LinkButton = styled.button`
   padding: 0;
   border: none;
@@ -58,7 +71,7 @@ const ErrorText = styled.span`
 
 /**
   * Блок «Пригласить друга»: кнопка создаёт одноразовый код,
-  * рядом показывается код и ссылка «Скопировать ссылку-приглашение».
+  * рядом показывается код, полная ссылка и кнопка «Скопировать ссылку-приглашение».
 */
 const InviteWidget: FC = () => {
   const [code, setCode] = useState('');
@@ -116,6 +129,14 @@ const InviteWidget: FC = () => {
         </BasicNormalButton>
         {code && <Code>{code}</Code>}
       </Row>
+      {code && (
+        <LinkField
+          readOnly
+          value={link}
+          aria-label='Ссылка-приглашение'
+          onFocus={(evt) => evt.target.select()}
+          onClick={(evt) => evt.currentTarget.select()} />
+      )}
       {code && (
         <Row>
           <LinkButton type='button' onClick={() => { onCopy().catch(() => {}); }}>
