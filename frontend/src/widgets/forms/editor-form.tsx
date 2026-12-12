@@ -75,6 +75,14 @@ const PreviewToggle = styled.button`
   color: ${({ theme }) => theme.button.blue.default};
 `;
 
+const ErrorText = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.markedText};
+`;
+
+// Сервер не примет название длиннее (см. articles.validation.ts)
+const TITLE_MAX_LENGTH = 30;
+
 const PreviewBox = styled.div`
   min-height: 300px;
   padding: 16px;
@@ -95,6 +103,7 @@ const EditorForm: FC = () => {
     isArticleRemoved,
     isArticlePatching,
     isArticlePosting,
+    errorObject,
   } = useSelector((state) => state.api);
   const { slug } = useParams();
   const initialArticle = useSelector((state) => state.view.article);
@@ -173,8 +182,18 @@ const EditorForm: FC = () => {
     dispatch(setImage(evt.target.value));
   };
 
+  const titleValue = title === '' ? '' : title || initialArticle?.title || '';
+  const isTitleTooLong = titleValue.length > TITLE_MAX_LENGTH;
+  // Ошибку сервера показываем только после попытки сохранить
+  const errorText = isPosted && !isArticlePosting && !isArticlePatching && errorObject
+    ? Object.values(errorObject.errors ?? {})[0]
+    : '';
+
   const submitForm: FormEventHandler<HTMLFormElement> = (evt) => {
     evt.preventDefault();
+    if (isTitleTooLong) {
+      return;
+    }
     setPostRequested(true);
     if (initialArticle && initialArticle.id) {
       dispatch(patchArticleThunk(initialArticle.id));
@@ -221,7 +240,9 @@ const EditorForm: FC = () => {
       <Form onSubmit={submitForm}>
         <InputFieldset rowGap={24}>
           <FieldNameArticle
-            value={title === '' ? '' : title || initialArticle?.title || ''}
+            value={titleValue}
+            error={isTitleTooLong}
+            errorText={`Название — не больше ${TITLE_MAX_LENGTH} символов, сейчас ${titleValue.length}`}
             onChange={onChangeTitle} />
           <FieldAboutArticle
             value={
@@ -281,6 +302,7 @@ const EditorForm: FC = () => {
           <FieldTags
             value={tags === '' ? '' : tags || ''}
             onChange={onChangeTags} />
+          {errorText && <ErrorText>{errorText}</ErrorText>}
         </InputFieldset>
         <ButtonContainer>
           {makeButtons()}

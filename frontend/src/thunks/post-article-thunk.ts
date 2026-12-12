@@ -19,7 +19,11 @@ const postArticleThunk: AppThunk = () => async (dispatch, getState) => {
     } = articleData;
 
     if (!title || !description || !body) {
-      throw new Error('Can\'t save article');
+      dispatch(articlePostFailed({
+        errors: { General: 'Заполните название, описание и текст статьи' },
+        statusCode: 0,
+      }));
+      return;
     }
 
     const tagList = makeTagList(tags || '');
